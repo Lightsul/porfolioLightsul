@@ -1,0 +1,20 @@
+# Originaux : peuvent contenir le GPS, ne JAMAIS commiter (voir SECURITY.md)
+/photos-src/
+/portrait-src/
+/ressources/
+
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+graphify-out/
+
+# Réglages locaux et secrets
+.env*
+*.local
+.claude/settings.local.json
+/CLAUDE.md
+
+.DS_Store
+*.log
