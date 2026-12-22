@@ -1,12 +1,13 @@
 {
   "portrait": {
-    "width": 2705,
-    "height": 4607,
+    "width": 3656,
+    "height": 5484,
     "sizes": [
-      640,
-      1100
+      800,
+      1600,
+      2400
     ],
-    "lqip": "data:image/webp;base64,UklGRj4BAABXRUJQVlA4IDIBAADQBgCdASoUACIAPu1qp08ppiMiKqwBMB2JZgCsM1mHn3MuG093GCG34XDXzIAxP851fibfoqqJ+vbMh9C0sAAA9qJI/hyN+a19qia0DxHJ6korFEKkLCtHHZSLmg2qB6MdvI3U5ZBVMnn/qNPj8O5uTd8pw5RGMnm84CDChV3Y2xFzl9yu2zRBzViMpHAxWy7dRDOcAdVDp/HcHrZXtYCQ3L7P4mDkUOX5vj6645YyGHfwTWXJjqxU2ThaMLCVK/8BANK2RSaw/08kMz25b6vu0y/ckt3xb0ibeCGgdW6nBQxJaKaKrxyP2aht5sAkMn+WiHuAkaP3G4d73D7albUXJPDunskacwdEY1vdWB+rERPziR9NVqQ4KKoMEycZXVBHB/gTydsR8Oa7UFOGb1AAAAA=",
+    "lqip": "data:image/webp;base64,UklGRhgBAABXRUJQVlA4IAwBAADwBgCdASoUAB4APu1sqU8ppiOiMBgIATAdiWgAuzMmAr+N8QJoCVRN5I+/DdeHZGgND1NtKONWxdcsNaRzn2SAAP1xvXzTss9q5BKuAqLeG8mMT5+nYXCYA82X42ccFVMKvPZ0M8OYfaJ2NGFfMMTZKb/CjCPNt3OaIwoPUYWBgPNswofMPT/N+J4B0xBoxwuofkNVPvmVnsnKGH+ZJ4bcMlmvVyJly0+2pUKjCEWgC0IXEFwS6b8pTcJqRM8fPU50YpfFIEkBmoTpfeY0qyeX7CTILY6QYvS4ZWPhjrXRDr2Ykyh3xQyQlW/nbb2PxCix4vv7vJcnk+Iyv27bXUtwXPjMjK7AsMm4AAAA",
     "cutout": false
   },
   "esteban-team": {

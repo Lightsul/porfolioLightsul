@@ -80,8 +80,8 @@ describe('parts', () => {
       'eager',
     ).value;
 
-    expect(result).toContain('/images/portrait-640.avif 640w');
-    expect(result).toContain('/images/portrait-1100.webp 1100w');
+    expect(result).toContain('/images/portrait-800.avif 800w');
+    expect(result).toContain('/images/portrait-1600.webp 1600w');
     expect(result).toContain('loading="eager"');
   });
 

@@ -2,6 +2,7 @@ import { content } from '../content';
 import type { Locale } from '../content/types';
 import { html } from './html';
 import { localePath, renderLayout, type NavKey } from './layout';
+import { renderHome } from './pages/home';
 import { renderNotFoundBody } from './pages/not-found';
 
 export interface Assets {
@@ -46,7 +47,7 @@ function createSimplePage(
         description: meta.description,
         nav,
         indexable: true,
-        body: html`<h1>${title}</h1>`,
+        body: nav === 'home' ? renderHome(locale) : html`<h1>${title}</h1>`,
       };
 
       return renderLayout(shell, assets, siteUrl);

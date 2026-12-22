@@ -133,6 +133,154 @@ main h1 {
   font-size: clamp(3rem, 9vw, 7rem);
 }
 
+/* Héros de l'accueil */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: center;
+  min-height: calc(88vh - 64px);
+}
+
+.hero h1 {
+  max-width: 6ch;
+  font-size: clamp(60px, 8.6vw, 150px);
+}
+
+.tagline {
+  max-width: 21em;
+  margin: 24px 0 30px;
+  font-size: clamp(19px, 1.6vw, 25px);
+  line-height: 1.35;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.button {
+  padding: 13px 22px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button-light {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+/* Portrait imprimé en deux encres */
+
+.ink {
+  --side: 10%;
+  --roll: 40px;
+  position: relative;
+  height: min(84vh, 900px);
+  min-height: 520px;
+  margin: 0;
+}
+
+.plate {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  mix-blend-mode: multiply;
+}
+
+.plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 26%;
+  filter: grayscale(1) contrast(1.25) brightness(1.05);
+  mix-blend-mode: screen;
+}
+
+.plate.blue {
+  background: var(--accent);
+  clip-path: inset(0 var(--side));
+}
+
+.plate.red {
+  background: var(--red);
+  clip-path: inset(22% 0 50% 0);
+  transform: translate(18px, -12px);
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ink.is-registered .plate.red {
+  transform: none;
+}
+
+/* Bandes de pellicule */
+
+.roll {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  width: var(--roll);
+  background: #17120e;
+}
+
+.roll.left {
+  left: calc(var(--side) - var(--roll));
+}
+
+.roll.right {
+  right: calc(var(--side) - var(--roll));
+}
+
+.roll::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 11px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(transparent 0 9px, #eef0f2 9px 22px, transparent 22px 32px);
+}
+
+.roll.left::before {
+  left: 5px;
+}
+
+.roll.right::before {
+  right: 5px;
+}
+
+.roll span {
+  position: relative;
+  color: #f0913a;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  writing-mode: vertical-rl;
+}
+
+.roll.left span {
+  margin-left: 14px;
+  transform: rotate(180deg);
+}
+
+.roll.right span {
+  margin-right: 14px;
+}
+
 /* Page introuvable */
 
 .not-found {
@@ -176,6 +324,30 @@ main h1 {
 
   .site-nav {
     overflow-x: auto;
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .hero-text {
+    order: 2;
+  }
+
+  .ink {
+    --side: 14%;
+    --roll: 28px;
+    height: 56vh;
+    min-height: 0;
+  }
+
+  .roll span {
+    font-size: 9px;
+  }
+
+  .roll::before {
+    width: 8px;
   }
 }
 

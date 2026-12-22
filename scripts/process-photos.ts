@@ -216,14 +216,12 @@ async function processSiteImages() {
       key: 'portrait',
       source: portrait,
       outDir: join(PUBLIC, 'images'),
-      widths: [640, 1100],
-      // Portrait non détouré : on recadre sur le sujet. Un PNG détouré est utilisé tel quel.
-      ...(isCutout ? {} : { crop: { left: 0.13, top: 0.16, width: 0.74, height: 0.84 } }),
+      widths: [800, 1600, 2400],
     },
     {
       key: 'esteban-team',
       source: findSource(join(PHOTOS_SRC, 'projects'), 'esteban-team'),
-      outDir: join(PUBLIC, 'images/projects'),
+      outDir: join(PUBLIC, 'images'),
       widths: [640, 1280, 2048],
       crop: { left: 0, top: 0.12, width: 1, height: 0.62 },
     },
