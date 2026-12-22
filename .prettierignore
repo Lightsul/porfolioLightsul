@@ -6,3 +6,4 @@ portrait-src
 public
 src/content/*.generated.json
 package-lock.json
+.superpowers
