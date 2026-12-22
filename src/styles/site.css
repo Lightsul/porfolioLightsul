@@ -161,7 +161,7 @@ main h1 {
   gap: 12px;
 }
 
-.button {
+.stage .button {
   padding: 13px 22px;
   border: 0;
   border-radius: 8px;
@@ -279,6 +279,247 @@ main h1 {
 
 .roll.right span {
   margin-right: 14px;
+}
+
+/* Démos */
+
+.demos-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  min-height: 380px;
+  padding: clamp(18px, 2.4vw, 36px);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.stage p {
+  max-width: 60ch;
+  margin: 0;
+}
+
+.stage small {
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.stage button {
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+}
+
+.big {
+  font-size: clamp(40px, 4.6vw, 70px);
+  font-weight: 700;
+  font-stretch: 72%;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.big em {
+  margin-left: 0.25em;
+  font-size: 0.42em;
+  font-style: normal;
+}
+
+.stage input[type='range'] {
+  width: 100%;
+  height: 30px;
+  accent-color: var(--accent);
+}
+
+.stage .button {
+  padding: 13px 22px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #ffffff;
+}
+
+/* Voiture solaire */
+
+.car-drawing {
+  width: 100%;
+  height: 150px;
+}
+
+.road {
+  stroke: var(--accent);
+  animation: road linear infinite;
+  animation-duration: var(--road-duration, 0.4s);
+}
+
+@keyframes road {
+  to {
+    stroke-dashoffset: -60;
+  }
+}
+
+/* Reçu */
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  padding-top: 12px;
+  border-top: 8px solid var(--bg);
+  font-weight: 600;
+  transition: border-color 0.35s;
+}
+
+.steps .is-done {
+  border-color: var(--accent);
+}
+
+/* NOVA */
+
+.questions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.questions button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--bg);
+  text-align: left;
+}
+
+.questions button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.answers {
+  min-height: 150px;
+}
+
+.answer-text {
+  margin-bottom: 10px;
+  font-size: 20px;
+}
+
+.answers blockquote {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 4px solid var(--accent);
+  font-style: italic;
+}
+
+.stage .verified {
+  display: block;
+  margin-top: 8px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Loyers */
+
+.toggle {
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.toggle button {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+}
+
+.toggle button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.bar {
+  height: 14px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--bg);
+}
+
+.bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Robot */
+
+.drawing-area {
+  width: 100%;
+  height: 250px;
+  border-radius: 8px;
+  background: var(--bg);
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* Kiosque : l'écran reste noir, comme sur la vraie borne */
+
+.kiosk-screen {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #000000;
+}
+
+.snacks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.snacks button {
+  padding: 22px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #ffffff;
+  text-align: center;
+  transition: transform 0.15s;
+}
+
+.snacks button:active {
+  transform: scale(0.94);
+}
+
+.snacks b {
+  display: block;
+  font-size: 50px;
+  font-stretch: 72%;
+  line-height: 1.1;
+}
+
+/* Gestes */
+
+.hand-drawing {
+  width: 100%;
+  height: 250px;
 }
 
 /* Page introuvable */
