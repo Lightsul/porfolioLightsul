@@ -114,13 +114,16 @@ describe('build de production compatible avec la CSP stricte', () => {
 });
 
 describe('headers de sécurité', () => {
-  const cfg = JSON.parse(readFileSync(join(ROOT, 'staticwebapp.config.json'), 'utf8')) as {
-    globalHeaders: Record<string, string>;
-    trailingSlash?: string;
-    navigationFallback?: unknown;
-    responseOverrides: Record<string, { rewrite: string }>;
+  const cfg = JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf8')) as {
+    trailingSlash: boolean;
+    outputDirectory: string;
+    rewrites?: unknown;
+    headers: { source: string; headers: { key: string; value: string }[] }[];
   };
-  const headers = cfg.globalHeaders;
+  const allPagesRule = cfg.headers.find((rule) => rule.source === '/(.*)');
+  const headers = Object.fromEntries(
+    (allPagesRule?.headers ?? []).map((header) => [header.key, header.value]),
+  );
 
   it('CSP stricte sans unsafe-inline ni unsafe-eval', () => {
     const csp = headers['Content-Security-Policy'] ?? '';
@@ -145,8 +148,9 @@ describe('headers de sécurité', () => {
   });
 
   it('vraies 404 et adresses avec barre finale', () => {
-    expect(cfg).not.toHaveProperty('navigationFallback');
-    expect(cfg.trailingSlash).toBe('always');
-    expect(cfg.responseOverrides['404']?.rewrite).toBe('/404.html');
+    // Vercel sert dist/404.html tout seul ; une réécriture globale le masquerait
+    expect(cfg).not.toHaveProperty('rewrites');
+    expect(cfg.trailingSlash).toBe(true);
+    expect(cfg.outputDirectory).toBe('dist');
   });
 });

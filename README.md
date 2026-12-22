@@ -74,23 +74,15 @@ Les fichiers `src/content/*.generated.json` sont écrits par le script : ne les 
 
 ## Déploiement
 
-Chaque push sur `main` publie `dist/` sur Azure Static Web Apps, et chaque PR interne crée un environnement de préproduction (`.github/workflows/deploy.yml`). Il faut :
+Le site est hébergé sur Vercel (plan gratuit Hobby), relié au dépôt GitHub. Chaque push sur `main` publie le site, et chaque PR reçoit une adresse de préproduction. Vercel lance `npm run build && npm test` : si un test de sécurité échoue (GPS, courriel, CSP), rien n'est publié.
 
-- le secret GitHub `AZURE_STATIC_WEB_APPS_API_TOKEN` (le token de déploiement) ;
-- la variable GitHub `SITE_URL`, l'adresse publique du site, utilisée pour les liens canoniques, `sitemap.xml` et `robots.txt`.
+Mise en place, une seule fois :
 
-```bash
-az login
-az group create -n rg-portfolio -l eastus2
-az staticwebapp create -n edwin-portfolio -g rg-portfolio -l eastus2 --sku Free
+1. Sur vercel.com, **Add New → Project**, puis importer le dépôt GitHub. `vercel.json` donne déjà la commande de build et le dossier `dist/`.
+2. Dans **Settings → Environment Variables**, ajouter `VITE_SITE_URL` avec l'adresse publique du site (par exemple `https://mon-projet.vercel.app`). Elle sert aux liens canoniques, à `sitemap.xml` et à `robots.txt`.
+3. Dans **Settings → General → Vercel Toolbar**, la désactiver : son script viendrait d'un autre domaine et serait bloqué par la CSP.
 
-az staticwebapp secrets list -n edwin-portfolio -g rg-portfolio --query properties.apiKey -o tsv \
-  | gh secret set AZURE_STATIC_WEB_APPS_API_TOKEN
-
-gh variable set SITE_URL --body "https://$(az staticwebapp show -n edwin-portfolio -g rg-portfolio --query defaultHostname -o tsv)"
-```
-
-`staticwebapp.config.json` n'est pas dans `dist/` : c'est le paramètre `config_file_location` du workflow qui publie les headers. Protège ensuite `main` et exige le contrôle `verify` de la CI.
+Protège ensuite `main` et exige le contrôle `verify` de la CI.
 
 ## Choix techniques
 
@@ -100,13 +92,13 @@ gh variable set SITE_URL --body "https://$(az staticwebapp show -n edwin-portfol
 
 **Langue dans l'adresse.** Le français est à la racine et l'anglais sous `/en/`, avec les mêmes chemins (`/projets/nova/` et `/en/projets/nova/`). Chaque page a un lien canonique et des liens `hreflang`. Une adresse par langue se partage, s'indexe et se teste mieux qu'une langue devinée à partir du navigateur.
 
-**CSP stricte.** La politique n'autorise que les ressources du même domaine : ni `unsafe-inline` ni `unsafe-eval`. Le HTML n'a donc aucun script ni style en ligne, et les animations passent par le CSSOM. `vite preview` réutilise les headers de `staticwebapp.config.json`, ce qui permet de tester la CSP en local comme en production. Le détail est dans [SECURITY.md](SECURITY.md).
+**CSP stricte.** La politique n'autorise que les ressources du même domaine : ni `unsafe-inline` ni `unsafe-eval`. Le HTML n'a donc aucun script ni style en ligne, et les animations passent par le CSSOM. `vite preview` réutilise les headers de `vercel.json`, ce qui permet de tester la CSP en local comme en production. Le détail est dans [SECURITY.md](SECURITY.md).
 
 **Pipeline photo et suppression des EXIF.** Les originaux peuvent contenir une position GPS. `npm run photos` lit seulement quelques réglages techniques (focale, ouverture, vitesse, ISO), puis `sharp` réécrit chaque image en AVIF et WebP sans aucune métadonnée. Un test vérifie que rien de `public/` n'en contient. Les originaux restent hors de Git.
 
 **Polices locales.** Anybody et Figtree viennent de Fontsource et sont servies par le site lui-même. Aucune requête ne part vers un autre domaine, donc pas de fuite d'adresse IP vers un tiers et une CSP plus simple.
 
-**Azure Static Web Apps.** Le plan gratuit suffit pour un site statique. Il permet de définir les headers de sécurité dans un fichier (`staticwebapp.config.json`) et de renvoyer une vraie 404 pour une adresse inconnue.
+**Vercel.** Le plan gratuit suffit pour un site statique. Il permet de définir les headers de sécurité dans un fichier (`vercel.json`), sert `404.html` pour une adresse inconnue et crée une préproduction pour chaque PR.
 
 ## Licence
 

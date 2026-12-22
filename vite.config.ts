@@ -2,13 +2,19 @@ import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { devPagesPlugin } from './src/render/dev-plugin';
 
-/** Les headers de production (Azure) sont la source de vérité : `vite preview` les réutilise
- *  pour que la CSP stricte soit testée localement exactement comme en ligne. */
-const swaConfig = JSON.parse(
-  readFileSync(new URL('./staticwebapp.config.json', import.meta.url), 'utf8'),
-) as {
-  globalHeaders: Record<string, string>;
-};
+interface VercelConfig {
+  headers: { source: string; headers: { key: string; value: string }[] }[];
+}
+
+// Les headers de production (Vercel) sont la source de vérité : `vite preview` réutilise
+// ceux de toutes les pages pour tester la CSP stricte en local comme en ligne.
+const vercelConfig = JSON.parse(
+  readFileSync(new URL('./vercel.json', import.meta.url), 'utf8'),
+) as VercelConfig;
+const allPagesRule = vercelConfig.headers.find((rule) => rule.source === '/(.*)');
+const productionHeaders = Object.fromEntries(
+  (allPagesRule?.headers ?? []).map((header) => [header.key, header.value]),
+);
 
 export default defineConfig({
   appType: 'mpa',
@@ -24,6 +30,6 @@ export default defineConfig({
     sourcemap: false,
   },
   preview: {
-    headers: swaConfig.globalHeaders,
+    headers: productionHeaders,
   },
 });
