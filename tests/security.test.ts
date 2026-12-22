@@ -7,7 +7,9 @@ import { assembleEmail } from '../src/lib/email';
 const ROOT = new URL('..', import.meta.url).pathname;
 const walk = (dir: string): string[] =>
   existsSync(dir)
-    ? readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]))
+    ? readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
+        d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)],
+      )
     : [];
 
 /** sharp plutôt qu'exifr : exifr ne lit pas le WebP et rate l'EXIF des AVIF. Une image illisible fait échouer le test. */
@@ -17,16 +19,21 @@ const hasMetadata = async (image: string | Buffer) => {
 };
 
 describe('vie privée des photos', () => {
-  it.each(['jpeg', 'png', 'webp', 'avif'] as const)('le contrôle détecte le GPS dans un fichier %s', async (format) => {
-    const image = await sharp({ create: { width: 8, height: 8, channels: 3, background: 'red' } })
-      .withExif({ IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '45/1 30/1 0/1' } })
-      .toFormat(format)
-      .toBuffer();
-    expect(await hasMetadata(image)).toBe(true);
-  });
+  it.each(['jpeg', 'png', 'webp', 'avif'] as const)(
+    'le contrôle détecte le GPS dans un fichier %s',
+    async (format) => {
+      const image = await sharp({ create: { width: 8, height: 8, channels: 3, background: 'red' } })
+        .withExif({ IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '45/1 30/1 0/1' } })
+        .toFormat(format)
+        .toBuffer();
+      expect(await hasMetadata(image)).toBe(true);
+    },
+  );
 
   it('aucune image de public/ ne contient de métadonnées (GPS, EXIF, XMP, IPTC)', async () => {
-    const images = walk(join(ROOT, 'public')).filter((f) => /\.(jpe?g|png|webp|avif|tiff?|hei[cf])$/i.test(f));
+    const images = walk(join(ROOT, 'public')).filter((f) =>
+      /\.(jpe?g|png|webp|avif|tiff?|hei[cf])$/i.test(f),
+    );
     expect(images.length).toBeGreaterThan(0);
     const leaks: string[] = [];
     // TIFF : sharp n'y expose pas toujours l'EXIF, et ce n'est pas un format web.
@@ -42,7 +49,7 @@ describe('courriel', () => {
 
   it("l'adresse complète n'apparaît dans aucun fichier source ni dans dist/", () => {
     const address = assembleEmail();
-    const files = [...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'dist')), join(ROOT, 'index.html')].filter((f) =>
+    const files = [...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'dist'))].filter((f) =>
       /\.(html|js|css|ts|tsx|json|txt|xml)$/.test(f),
     );
     const hits = files.filter((f) => readFileSync(f, 'utf8').includes(address));
@@ -54,15 +61,18 @@ describe('build de production compatible avec la CSP stricte', () => {
   const dist = join(ROOT, 'dist');
   const html = walk(dist).filter((f) => f.endsWith('.html'));
 
-  it.skipIf(!existsSync(dist))('aucun script inline, aucun style inline, aucun attribut on*', () => {
-    for (const f of html) {
-      const src = readFileSync(f, 'utf8');
-      expect(src, f).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/i);
-      expect(src, f).not.toMatch(/<style[\s>]/i);
-      expect(src, f).not.toMatch(/\sstyle=/i);
-      expect(src, f).not.toMatch(/\son[a-z]+=/i);
-    }
-  });
+  it.skipIf(!existsSync(dist))(
+    'aucun script inline, aucun style inline, aucun attribut on*',
+    () => {
+      for (const f of html) {
+        const src = readFileSync(f, 'utf8');
+        expect(src, f).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/i);
+        expect(src, f).not.toMatch(/<style[\s>]/i);
+        expect(src, f).not.toMatch(/\sstyle=/i);
+        expect(src, f).not.toMatch(/\son[a-z]+=/i);
+      }
+    },
+  );
 
   it.skipIf(!existsSync(dist))('aucune police ni ressource en data: URI dans le CSS', () => {
     for (const f of walk(dist).filter((x) => x.endsWith('.css'))) {
@@ -84,14 +94,13 @@ describe('build de production compatible avec la CSP stricte', () => {
   });
 });
 
-describe('référencement', () => {
-  it("index.html sert toutes les routes : pas d'URL canonique ni og:url figée sur l'accueil", () => {
-    expect(readFileSync(join(ROOT, 'index.html'), 'utf8')).not.toMatch(/rel="canonical"|og:url/);
-  });
-});
-
 describe('headers de sécurité', () => {
-  const cfg = JSON.parse(readFileSync(join(ROOT, 'staticwebapp.config.json'), 'utf8')) as { globalHeaders: Record<string, string> };
+  const cfg = JSON.parse(readFileSync(join(ROOT, 'staticwebapp.config.json'), 'utf8')) as {
+    globalHeaders: Record<string, string>;
+    trailingSlash?: string;
+    navigationFallback?: unknown;
+    responseOverrides: Record<string, { rewrite: string }>;
+  };
   const h = cfg.globalHeaders;
 
   it('CSP stricte sans unsafe-inline ni unsafe-eval', () => {
@@ -114,5 +123,11 @@ describe('headers de sécurité', () => {
     ]) {
       expect(h[k], k).toBeTruthy();
     }
+  });
+
+  it('vraies 404 et adresses avec barre finale', () => {
+    expect(cfg).not.toHaveProperty('navigationFallback');
+    expect(cfg.trailingSlash).toBe('always');
+    expect(cfg.responseOverrides['404']?.rewrite).toBe('/404.html');
   });
 });

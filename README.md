@@ -18,13 +18,13 @@ C'est un site entièrement statique, conçu comme un projet d'ingénierie : exig
 
 ## Technologies
 
-| Domaine | Outils |
-|---|---|
-| Interface | React 19, TypeScript strict, Tailwind CSS v4, Motion, Lenis |
-| Build | Vite |
-| Tests | Vitest, Playwright, ESLint |
-| Images | sharp, exifr |
-| Hébergement | Azure Static Web Apps, GitHub Actions |
+| Domaine     | Outils                                                      |
+| ----------- | ----------------------------------------------------------- |
+| Interface   | React 19, TypeScript strict, Tailwind CSS v4, Motion, Lenis |
+| Build       | Vite                                                        |
+| Tests       | Vitest, Playwright, ESLint                                  |
+| Images      | sharp, exifr                                                |
+| Hébergement | Azure Static Web Apps, GitHub Actions                       |
 
 ## Démarrage
 
@@ -42,13 +42,13 @@ npm run build
 npm run preview    # http://localhost:4173
 ```
 
-| Commande | Rôle |
-|---|---|
-| `npm run lint` | ESLint, dont les règles anti-XSS |
-| `npm run typecheck` | TypeScript strict |
-| `npm test` | Tests unitaires : contenu, métadonnées des images, courriel, CSP du build |
-| `npx playwright test` | Tests e2e, ordinateur et mobile |
-| `npm run photos` | Traitement des photos |
+| Commande              | Rôle                                                                      |
+| --------------------- | ------------------------------------------------------------------------- |
+| `npm run lint`        | ESLint, dont les règles anti-XSS                                          |
+| `npm run typecheck`   | TypeScript strict                                                         |
+| `npm test`            | Tests unitaires : contenu, métadonnées des images, courriel, CSP du build |
+| `npx playwright test` | Tests e2e, ordinateur et mobile                                           |
+| `npm run photos`      | Traitement des photos                                                     |
 
 Lance `npm run build` avant les tests : ils vérifient le contenu de `dist/`, sans le reconstruire.
 
@@ -88,12 +88,16 @@ Pour ajouter une étude de cas, ajoute aussi son adresse dans `vite.config.ts` (
        "file": "DSC01234.jpg",
        "category": "street",
        "title": { "fr": "Pluie sur Saint-Denis", "en": "Rain on Saint-Denis" },
-       "alt": { "fr": "Une passante sous un parapluie rouge, la nuit.", "en": "A pedestrian under a red umbrella at night." }
+       "alt": {
+         "fr": "Une passante sous un parapluie rouge, la nuit.",
+         "en": "A pedestrian under a red umbrella at night."
+       }
      }
    ]
    ```
 
    Catégories : `street`, `portrait`, `stage`, `landscape`. Le titre et le texte `alt` sont obligatoires dans les deux langues.
+
 3. Lance `npm run photos`.
 4. Commite `public/photos/` et `src/content/photos.generated.json`.
 

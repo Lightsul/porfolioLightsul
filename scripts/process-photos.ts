@@ -34,7 +34,16 @@ interface MetaEntry {
 }
 
 /** Seuls ces champs EXIF sont lus. Tout le reste (GPS, numéro de série, logiciel…) est ignoré. */
-const EXIF_WHITELIST = ['Make', 'Model', 'LensModel', 'FocalLength', 'FNumber', 'ExposureTime', 'ISO', 'DateTimeOriginal'];
+const EXIF_WHITELIST = [
+  'Make',
+  'Model',
+  'LensModel',
+  'FocalLength',
+  'FNumber',
+  'ExposureTime',
+  'ISO',
+  'DateTimeOriginal',
+];
 
 const ensureDir = (dir: string) => mkdirSync(dir, { recursive: true });
 const findSource = (dir: string, base: string) =>
@@ -54,7 +63,11 @@ async function histogram(input: Sharp) {
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
-  const bins = { r: new Array<number>(64).fill(0), g: new Array<number>(64).fill(0), b: new Array<number>(64).fill(0) };
+  const bins = {
+    r: new Array<number>(64).fill(0),
+    g: new Array<number>(64).fill(0),
+    b: new Array<number>(64).fill(0),
+  };
   const add = (arr: number[], value: number | undefined) => {
     const bin = (value ?? 0) >> 2;
     arr[bin] = (arr[bin] ?? 0) + 1;
@@ -82,15 +95,27 @@ function cleanCamera(make?: string, model?: string): string {
 }
 
 /** Écrit AVIF + WebP aux largeurs demandées (sans agrandir) et renvoie les largeurs produites. */
-async function writeVariants(input: Sharp, outDir: string, base: string, widths: readonly number[], srcWidth: number) {
+async function writeVariants(
+  input: Sharp,
+  outDir: string,
+  base: string,
+  widths: readonly number[],
+  srcWidth: number,
+) {
   ensureDir(outDir);
   const produced: number[] = [];
   for (const w of widths) {
     const width = Math.min(w, srcWidth);
     if (produced.includes(width)) continue;
     const resized = input.clone().resize({ width, withoutEnlargement: true });
-    await resized.clone().avif({ quality: 55, effort: 4 }).toFile(join(outDir, `${base}-${w}.avif`));
-    await resized.clone().webp({ quality: 78 }).toFile(join(outDir, `${base}-${w}.webp`));
+    await resized
+      .clone()
+      .avif({ quality: 55, effort: 4 })
+      .toFile(join(outDir, `${base}-${w}.avif`));
+    await resized
+      .clone()
+      .webp({ quality: 78 })
+      .toFile(join(outDir, `${base}-${w}.webp`));
     produced.push(w);
   }
   return produced;
@@ -107,10 +132,14 @@ async function processGallery() {
   // Tout valider avant d'effacer l'ancienne galerie.
   for (const [i, entry] of meta.entries()) {
     const where = `meta.json[${i}] (${entry.file})`;
-    if (!CATEGORIES.includes(entry.category)) throw new Error(`${where} : catégorie invalide « ${entry.category} »`);
-    if (!entry.alt?.fr?.trim() || !entry.alt?.en?.trim()) throw new Error(`${where} : texte alt FR et EN obligatoire`);
-    if (!entry.title?.fr || !entry.title?.en) throw new Error(`${where} : titre FR et EN obligatoire`);
-    if (!existsSync(join(PHOTOS_SRC, entry.file))) throw new Error(`${where} : fichier introuvable`);
+    if (!CATEGORIES.includes(entry.category))
+      throw new Error(`${where} : catégorie invalide « ${entry.category} »`);
+    if (!entry.alt?.fr?.trim() || !entry.alt?.en?.trim())
+      throw new Error(`${where} : texte alt FR et EN obligatoire`);
+    if (!entry.title?.fr || !entry.title?.en)
+      throw new Error(`${where} : titre FR et EN obligatoire`);
+    if (!existsSync(join(PHOTOS_SRC, entry.file)))
+      throw new Error(`${where} : fichier introuvable`);
   }
 
   const outDir = join(PUBLIC, 'photos');
@@ -120,14 +149,28 @@ async function processGallery() {
   const photos = [];
   for (const [i, entry] of meta.entries()) {
     const file = join(PHOTOS_SRC, entry.file);
-    const exif = ((await exifr.parse(file, { pick: EXIF_WHITELIST })) ?? {}) as Record<string, unknown>;
+    const exif = ((await exifr.parse(file, { pick: EXIF_WHITELIST })) ?? {}) as Record<
+      string,
+      unknown
+    >;
     const img = sharp(file).rotate(); // applique l'orientation EXIF puis l'oublie
-    const { width = 0, height = 0 } = await img.clone().toBuffer({ resolveWithObject: true }).then((r) => r.info);
-    const id = String(i + 1).padStart(2, '0') + '-' + parse(entry.file).name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const { width = 0, height = 0 } = await img
+      .clone()
+      .toBuffer({ resolveWithObject: true })
+      .then((r) => r.info);
+    const id =
+      String(i + 1).padStart(2, '0') +
+      '-' +
+      parse(entry.file)
+        .name.toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-');
 
     const sizes = await writeVariants(img, outDir, id, GALLERY_WIDTHS, width);
     // Date locale (sv-SE = AAAA-MM-JJ) : toISOString décalerait les photos du soir au lendemain.
-    const date = exif.DateTimeOriginal instanceof Date ? exif.DateTimeOriginal.toLocaleDateString('sv-SE') : undefined;
+    const date =
+      exif.DateTimeOriginal instanceof Date
+        ? exif.DateTimeOriginal.toLocaleDateString('sv-SE')
+        : undefined;
 
     photos.push({
       id,
@@ -212,7 +255,13 @@ async function processSiteImages() {
       h = region.height;
     }
     const sizes = await writeVariants(img, job.outDir, job.key, job.widths, w);
-    manifest[job.key] = { width: w, height: h, sizes, lqip: await lqip(img), cutout: job.key === 'portrait' && isCutout };
+    manifest[job.key] = {
+      width: w,
+      height: h,
+      sizes,
+      lqip: await lqip(img),
+      cutout: job.key === 'portrait' && isCutout,
+    };
     console.log(`  ✓ ${job.key} (${w}×${h})`);
   }
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
@@ -231,10 +280,19 @@ async function makeOgImage(portrait: string, isCutout: boolean) {
     ? base
     : sharp(
         await base
-          .extract({ left: Math.round(pw * 0.13), top: Math.round(ph * 0.16), width: Math.round(pw * 0.74), height: Math.round(ph * 0.6) })
+          .extract({
+            left: Math.round(pw * 0.13),
+            top: Math.round(ph * 0.16),
+            width: Math.round(pw * 0.74),
+            height: Math.round(ph * 0.6),
+          })
           .toBuffer(),
       );
-  const person = await cropped.resize({ height: 630, width: 520, fit: 'cover', position: 'top' }).modulate({ brightness: 0.82, saturation: 0.85 }).png().toBuffer();
+  const person = await cropped
+    .resize({ height: 630, width: 520, fit: 'cover', position: 'top' })
+    .modulate({ brightness: 0.82, saturation: 0.85 })
+    .png()
+    .toBuffer();
   const fade = Buffer.from(
     `<svg width="520" height="630"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#0A0A0B" stop-opacity="1"/><stop offset=".35" stop-color="#0A0A0B" stop-opacity="0"/></linearGradient></defs><rect width="520" height="630" fill="url(#g)"/></svg>`,
   );
@@ -276,7 +334,9 @@ await processGallery();
 // Contrôle final : aucune image publiée ne doit contenir de métadonnées (sharp, car exifr ne lit pas le WebP).
 const leaks: string[] = [];
 const walk = (dir: string): string[] =>
-  readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]));
+  readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
+    d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)],
+  );
 for (const f of walk(PUBLIC).filter((f) => /\.(jpe?g|png|webp|avif|tiff?|hei[cf])$/i.test(f))) {
   const m = await sharp(f).metadata();
   if (/\.tiff?$/i.test(f) || m.exif || m.xmp || m.iptc) leaks.push(f);
