@@ -13,7 +13,7 @@ graphify-out/
 # Réglages locaux et secrets
 .env*
 *.local
-.claude/settings.local.json
+.claude/
 /CLAUDE.md
 
 .DS_Store
