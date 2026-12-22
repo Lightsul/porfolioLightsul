@@ -6,9 +6,7 @@
       800,
       1600,
       2400
-    ],
-    "lqip": "data:image/webp;base64,UklGRhgBAABXRUJQVlA4IAwBAADwBgCdASoUAB4APu1sqU8ppiOiMBgIATAdiWgAuzMmAr+N8QJoCVRN5I+/DdeHZGgND1NtKONWxdcsNaRzn2SAAP1xvXzTss9q5BKuAqLeG8mMT5+nYXCYA82X42ccFVMKvPZ0M8OYfaJ2NGFfMMTZKb/CjCPNt3OaIwoPUYWBgPNswofMPT/N+J4B0xBoxwuofkNVPvmVnsnKGH+ZJ4bcMlmvVyJly0+2pUKjCEWgC0IXEFwS6b8pTcJqRM8fPU50YpfFIEkBmoTpfeY0qyeX7CTILY6QYvS4ZWPhjrXRDr2Ykyh3xQyQlW/nbb2PxCix4vv7vJcnk+Iyv27bXUtwXPjMjK7AsMm4AAAA",
-    "cutout": false
+    ]
   },
   "esteban-team": {
     "width": 5508,
@@ -17,8 +15,6 @@
       640,
       1280,
       2048
-    ],
-    "lqip": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADQAwCdASoUAAgAPu1mqk4ppaOiMAgBMB2JYwAu/8Bv9eGrtCTe0hgA/ra4Ivv4vdTP3poKC2gaIvxVl7BrfVxDnZxl/qHRqAAe5r+beGy+bhJnQbEcJFR9eqmdaAyaBi8bOsQHjPH9KeYAAAA=",
-    "cutout": false
+    ]
   }
 }

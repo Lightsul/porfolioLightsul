@@ -5,18 +5,28 @@ import sharp from 'sharp';
 import { assembleEmail } from '../src/lib/email';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const walk = (dir: string): string[] =>
-  existsSync(dir)
-    ? readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
-        d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)],
-      )
-    : [];
 
-/** sharp plutôt qu'exifr : exifr ne lit pas le WebP et rate l'EXIF des AVIF. Une image illisible fait échouer le test. */
-const hasMetadata = async (image: string | Buffer) => {
-  const m = await sharp(image).metadata();
-  return Boolean(m.exif ?? m.xmp ?? m.iptc);
-};
+function walk(folder: string): string[] {
+  if (!existsSync(folder)) {
+    return [];
+  }
+
+  return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.isDirectory()) {
+      return walk(join(folder, entry.name));
+    }
+
+    return [join(folder, entry.name)];
+  });
+}
+
+// sharp plutôt qu'exifr : exifr ne lit pas le WebP et rate l'EXIF des AVIF.
+// Une image illisible fait échouer le test.
+async function hasMetadata(image: string | Buffer): Promise<boolean> {
+  const metadata = await sharp(image).metadata();
+
+  return Boolean(metadata.exif ?? metadata.xmp ?? metadata.iptc);
+}
 
 describe('vie privée des photos', () => {
   it.each(['jpeg', 'png', 'webp', 'avif'] as const)(
@@ -31,13 +41,22 @@ describe('vie privée des photos', () => {
   );
 
   it('aucune image de public/ ne contient de métadonnées (GPS, EXIF, XMP, IPTC)', async () => {
-    const images = walk(join(ROOT, 'public')).filter((f) =>
-      /\.(jpe?g|png|webp|avif|tiff?|hei[cf])$/i.test(f),
+    const images = walk(join(ROOT, 'public')).filter((file) =>
+      /\.(jpe?g|png|webp|avif|tiff?|hei[cf])$/i.test(file),
     );
-    expect(images.length).toBeGreaterThan(0);
     const leaks: string[] = [];
-    // TIFF : sharp n'y expose pas toujours l'EXIF, et ce n'est pas un format web.
-    for (const f of images) if (/\.tiff?$/i.test(f) || (await hasMetadata(f))) leaks.push(f);
+
+    expect(images.length).toBeGreaterThan(0);
+
+    for (const file of images) {
+      // TIFF : sharp n'y expose pas toujours l'EXIF, et ce n'est pas un format web.
+      const isTiff = /\.tiff?$/i.test(file);
+
+      if (isTiff || (await hasMetadata(file))) {
+        leaks.push(file);
+      }
+    }
+
     expect(leaks).toEqual([]);
   });
 });
@@ -49,47 +68,47 @@ describe('courriel', () => {
 
   it("l'adresse complète n'apparaît dans aucun fichier source ni dans dist/", () => {
     const address = assembleEmail();
-    const files = [...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'dist'))].filter((f) =>
-      /\.(html|js|css|ts|tsx|json|txt|xml)$/.test(f),
+    const files = [...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'dist'))].filter((file) =>
+      /\.(html|js|css|ts|tsx|json|txt|xml)$/.test(file),
     );
-    const hits = files.filter((f) => readFileSync(f, 'utf8').includes(address));
+    const hits = files.filter((file) => readFileSync(file, 'utf8').includes(address));
     expect(hits).toEqual([]);
   });
 });
 
 describe('build de production compatible avec la CSP stricte', () => {
   const dist = join(ROOT, 'dist');
-  const html = walk(dist).filter((f) => f.endsWith('.html'));
+  const html = walk(dist).filter((file) => file.endsWith('.html'));
 
   it.skipIf(!existsSync(dist))(
     'aucun script inline, aucun style inline, aucun attribut on*',
     () => {
-      for (const f of html) {
-        const src = readFileSync(f, 'utf8');
-        expect(src, f).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/i);
-        expect(src, f).not.toMatch(/<style[\s>]/i);
-        expect(src, f).not.toMatch(/\sstyle=/i);
-        expect(src, f).not.toMatch(/\son[a-z]+=/i);
+      for (const file of html) {
+        const src = readFileSync(file, 'utf8');
+        expect(src, file).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/i);
+        expect(src, file).not.toMatch(/<style[\s>]/i);
+        expect(src, file).not.toMatch(/\sstyle=/i);
+        expect(src, file).not.toMatch(/\son[a-z]+=/i);
       }
     },
   );
 
   it.skipIf(!existsSync(dist))('aucune police ni ressource en data: URI dans le CSS', () => {
-    for (const f of walk(dist).filter((x) => x.endsWith('.css'))) {
-      expect(readFileSync(f, 'utf8'), f).not.toMatch(/url\(["']?data:(font|application)/i);
+    for (const file of walk(dist).filter((file) => file.endsWith('.css'))) {
+      expect(readFileSync(file, 'utf8'), file).not.toMatch(/url\(["']?data:(font|application)/i);
     }
   });
 
   it.skipIf(!existsSync(dist))("aucune URL vers un domaine tiers n'est chargée par le HTML", () => {
-    for (const f of html) {
-      const src = readFileSync(f, 'utf8');
+    for (const file of html) {
+      const src = readFileSync(file, 'utf8');
       // rel="canonical" n'est pas une ressource chargée : on l'exclut.
       const loads = [...src.matchAll(/<(?:script|link)\b[^>]*>/gi)]
-        .map((m) => m[0])
+        .map((match) => match[0])
         .filter((tag) => !/rel="(canonical|alternate)"/i.test(tag))
         .map((tag) => /(?:src|href)="(https?:[^"]+)"/i.exec(tag)?.[1])
         .filter(Boolean);
-      expect(loads, f).toEqual([]);
+      expect(loads, file).toEqual([]);
     }
   });
 });
@@ -101,10 +120,10 @@ describe('headers de sécurité', () => {
     navigationFallback?: unknown;
     responseOverrides: Record<string, { rewrite: string }>;
   };
-  const h = cfg.globalHeaders;
+  const headers = cfg.globalHeaders;
 
   it('CSP stricte sans unsafe-inline ni unsafe-eval', () => {
-    const csp = h['Content-Security-Policy'] ?? '';
+    const csp = headers['Content-Security-Policy'] ?? '';
     expect(csp).toContain("script-src 'self'");
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("object-src 'none'");
@@ -112,7 +131,7 @@ describe('headers de sécurité', () => {
   });
 
   it('tous les headers attendus sont présents', () => {
-    for (const k of [
+    for (const name of [
       'Strict-Transport-Security',
       'X-Content-Type-Options',
       'Referrer-Policy',
@@ -121,7 +140,7 @@ describe('headers de sécurité', () => {
       'Cross-Origin-Resource-Policy',
       'X-Frame-Options',
     ]) {
-      expect(h[k], k).toBeTruthy();
+      expect(headers[name], name).toBeTruthy();
     }
   });
 
