@@ -54,9 +54,9 @@ function renderPhotoItem(locale: Locale, photo: Photo): SafeHtml {
 }
 
 function renderDialog(closeLabel: string): SafeHtml {
-  return html`<dialog class="photo-dialog" data-photo-dialog aria-label="${closeLabel}">
+  return html`<dialog class="photo-dialog" data-photo-dialog aria-labelledby="photo-dialog-title">
     <img class="photo-dialog-image" sizes="${dialogSizes}" alt="" />
-    <p class="photo-dialog-title"></p>
+    <p class="photo-dialog-title" id="photo-dialog-title"></p>
     <p class="photo-settings photo-dialog-settings"></p>
     <button class="button" type="button" data-photo-close>${closeLabel}</button>
   </dialog>`;

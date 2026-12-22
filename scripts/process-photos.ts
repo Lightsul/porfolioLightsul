@@ -271,12 +271,13 @@ async function makeOgImage(portrait: string, isCutout: boolean) {
           })
           .toBuffer(),
       );
-  const person = await cropped
+  const grey = await cropped
     .resize({ height: 630, width: 520, fit: 'cover', position: 'top' })
     .grayscale()
-    .tint('#2C5DA6')
     .png()
     .toBuffer();
+  // sharp applique grayscale après tint : on teinte donc un résultat déjà en gris
+  const person = await sharp(grey).tint('#2C5DA6').png().toBuffer();
   const text = Buffer.from(
     `<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
       <text x="64" y="280" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="84" fill="#161A22">Salut, je suis</text>

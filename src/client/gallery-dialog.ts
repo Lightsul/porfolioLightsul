@@ -14,6 +14,8 @@ export function mountGalleryDialog(root: HTMLElement): void {
     return;
   }
 
+  let openedFrom: HTMLButtonElement | null = null;
+
   const openPhoto = (button: HTMLButtonElement): void => {
     const data = button.dataset;
 
@@ -22,6 +24,7 @@ export function mountGalleryDialog(root: HTMLElement): void {
     image.alt = data.photoAlt ?? '';
     title.textContent = data.photoTitle ?? '';
     settings.textContent = data.photoSettings ?? '';
+    openedFrom = button;
     dialog.showModal();
   };
 
@@ -37,4 +40,7 @@ export function mountGalleryDialog(root: HTMLElement): void {
       dialog.close();
     }
   });
+
+  // Safari et Firefox sur Mac ne donnent pas le focus au bouton cliqué : on le rend nous-mêmes
+  dialog.addEventListener('close', () => openedFrom?.focus());
 }
