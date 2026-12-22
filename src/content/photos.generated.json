@@ -1,1 +1,626 @@
-[]
+[
+  {
+    "id": "01-dsc02434-2",
+    "title": {
+      "fr": "Retour du lagon",
+      "en": "Back from the lagoon"
+    },
+    "alt": {
+      "fr": "Deux personnes marchent dans un lagon turquoise, l'une porte des palmes sur l'épaule.",
+      "en": "Two people walk through a turquoise lagoon, one carrying palm leaves on their shoulder."
+    },
+    "width": 5705,
+    "height": 3803,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 67,
+      "aperture": 20,
+      "shutter": "1/400",
+      "iso": 100
+    }
+  },
+  {
+    "id": "02-dsc01448-v3",
+    "title": {
+      "fr": "Silhouettes du soir",
+      "en": "Evening silhouettes"
+    },
+    "alt": {
+      "fr": "Deux silhouettes au bord de l'eau à la tombée de la nuit, devant une montagne et les lumières de la côte.",
+      "en": "Two silhouettes by the water at nightfall, in front of a mountain and the lights of the coast."
+    },
+    "width": 5553,
+    "height": 3702,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 37,
+      "aperture": 2.8,
+      "shutter": "2s",
+      "iso": 2500
+    }
+  },
+  {
+    "id": "03-dsc03844",
+    "title": {
+      "fr": "Coucher de soleil",
+      "en": "Sunset"
+    },
+    "alt": {
+      "fr": "Soleil couchant orange sur la mer, avec un voilier à l'horizon.",
+      "en": "Orange sunset over the sea, with a sailboat on the horizon."
+    },
+    "width": 5593,
+    "height": 3146,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 66,
+      "aperture": 8,
+      "shutter": "1/160",
+      "iso": 100
+    }
+  },
+  {
+    "id": "04-dsc04014",
+    "title": {
+      "fr": "Marée basse",
+      "en": "Low tide"
+    },
+    "alt": {
+      "fr": "Une silhouette marche sur la plage au crépuscule, sous un ciel rose.",
+      "en": "A silhouette walks along the beach at dusk, under a pink sky."
+    },
+    "width": 5786,
+    "height": 3857,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 43,
+      "aperture": 9,
+      "shutter": "1/125",
+      "iso": 1250
+    }
+  },
+  {
+    "id": "05-dsc03697v2",
+    "title": {
+      "fr": "Rayons",
+      "en": "Sunbeams"
+    },
+    "alt": {
+      "fr": "Rayons de soleil qui percent entre de gros nuages.",
+      "en": "Sunbeams breaking through large clouds."
+    },
+    "width": 6000,
+    "height": 4000,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 43,
+      "aperture": 22,
+      "shutter": "1/200",
+      "iso": 320
+    }
+  },
+  {
+    "id": "06-dsc04732",
+    "title": {
+      "fr": "La baie",
+      "en": "The bay"
+    },
+    "alt": {
+      "fr": "Photo en noir et blanc d'une baie remplie de bateaux, encadrée par des feuillages.",
+      "en": "Black and white photo of a bay full of boats, framed by leaves."
+    },
+    "width": 5355,
+    "height": 3570,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 70,
+      "aperture": 20,
+      "shutter": "1/160",
+      "iso": 400
+    }
+  },
+  {
+    "id": "07-dsc08997",
+    "title": {
+      "fr": "Les vagues",
+      "en": "The waves"
+    },
+    "alt": {
+      "fr": "Vagues bleues sur une plage de sable sombre, avec deux chiens sur le rivage.",
+      "en": "Blue waves on a dark sand beach, with two dogs on the shore."
+    },
+    "width": 5561,
+    "height": 3707,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 70,
+      "aperture": 5,
+      "shutter": "1/200",
+      "iso": 250
+    }
+  },
+  {
+    "id": "08-dsc09007",
+    "title": {
+      "fr": "Gardien de la plage",
+      "en": "Beach keeper"
+    },
+    "alt": {
+      "fr": "Un petit chien blanc assis sur une plage de galets, face à la mer dorée.",
+      "en": "A small white dog sitting on a pebble beach, facing the golden sea."
+    },
+    "width": 4672,
+    "height": 2628,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 70,
+      "aperture": 5,
+      "shutter": "1/200",
+      "iso": 250
+    }
+  },
+  {
+    "id": "09-dsc09832",
+    "title": {
+      "fr": "Dans les fougères",
+      "en": "In the ferns"
+    },
+    "alt": {
+      "fr": "Portrait d'un chien roux qui tire la langue au milieu des fougères.",
+      "en": "Portrait of a ginger dog with its tongue out among ferns."
+    },
+    "width": 3991,
+    "height": 3991,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 33,
+      "aperture": 5,
+      "shutter": "1/160",
+      "iso": 250
+    }
+  },
+  {
+    "id": "10-dsc09850",
+    "title": {
+      "fr": "Promenade",
+      "en": "The walk"
+    },
+    "alt": {
+      "fr": "Trois personnes dans de hautes herbes vertes, l'une se penche vers un chien.",
+      "en": "Three people in tall green grass, one bending down to a dog."
+    },
+    "width": 4000,
+    "height": 6000,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 40,
+      "aperture": 5,
+      "shutter": "1/160",
+      "iso": 250
+    }
+  },
+  {
+    "id": "11-dsc08386-2",
+    "title": {
+      "fr": "Au marché",
+      "en": "At the market"
+    },
+    "alt": {
+      "fr": "Une vendeuse sourit derrière son étal de concombres, devant des tissus colorés.",
+      "en": "A vendor smiles behind her stall of cucumbers, in front of colourful fabrics."
+    },
+    "width": 5106,
+    "height": 3404,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 42,
+      "aperture": 5,
+      "shutter": "1/200",
+      "iso": 1250
+    }
+  },
+  {
+    "id": "12-dsc08435",
+    "title": {
+      "fr": "La pause",
+      "en": "Taking a break"
+    },
+    "alt": {
+      "fr": "Un jeune homme en sweat tie-dye assis dans une galerie marchande, qui regarde l'objectif.",
+      "en": "A young man in a tie-dye hoodie sitting in a shopping arcade, looking at the camera."
+    },
+    "width": 3414,
+    "height": 5122,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 59,
+      "aperture": 5,
+      "shutter": "1/200",
+      "iso": 1250
+    }
+  },
+  {
+    "id": "13-dsc08562",
+    "title": {
+      "fr": "Coin de rue",
+      "en": "Street corner"
+    },
+    "alt": {
+      "fr": "Une personne assise sur un trottoir devant une porte bleue, avec deux chiens couchés à ses pieds.",
+      "en": "A person sitting on a sidewalk in front of a blue door, with two dogs lying at their feet."
+    },
+    "width": 6000,
+    "height": 4000,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 70,
+      "aperture": 5,
+      "shutter": "1/200",
+      "iso": 250
+    }
+  },
+  {
+    "id": "14-dsc-5038",
+    "title": {
+      "fr": "Danse",
+      "en": "Dance"
+    },
+    "alt": {
+      "fr": "Une danseuse en équilibre sur un pied, un bras levé, près d'un escalier.",
+      "en": "A dancer balancing on one foot, one arm raised, next to a staircase."
+    },
+    "width": 3226,
+    "height": 4843,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 70,
+      "aperture": 3.2,
+      "shutter": "1/200",
+      "iso": 800
+    }
+  },
+  {
+    "id": "15-dsc-7964",
+    "title": {
+      "fr": "Sur scène",
+      "en": "On stage"
+    },
+    "alt": {
+      "fr": "Photo en noir et blanc de deux artistes sur scène, traversée par des faisceaux de lumière.",
+      "en": "Black and white photo of two performers on stage, crossed by light beams."
+    },
+    "width": 5592,
+    "height": 3721,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 0,
+      "aperture": 0,
+      "shutter": "—",
+      "iso": 0
+    }
+  },
+  {
+    "id": "16-dsc-7971",
+    "title": {
+      "fr": "Fumée violette",
+      "en": "Purple smoke"
+    },
+    "alt": {
+      "fr": "Des artistes sur une scène baignée de lumière violette et de fumée.",
+      "en": "Performers on a stage bathed in purple light and smoke."
+    },
+    "width": 4409,
+    "height": 2933,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 0,
+      "aperture": 0,
+      "shutter": "—",
+      "iso": 0
+    }
+  },
+  {
+    "id": "17-dsc-7980",
+    "title": {
+      "fr": "Drapeau",
+      "en": "Flag"
+    },
+    "alt": {
+      "fr": "Un chanteur se couvre la tête d'un drapeau, devant des projecteurs jaunes.",
+      "en": "A singer covers his head with a flag, in front of yellow spotlights."
+    },
+    "width": 3544,
+    "height": 5327,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 0,
+      "aperture": 0,
+      "shutter": "—",
+      "iso": 0
+    }
+  },
+  {
+    "id": "18-dsc-7988",
+    "title": {
+      "fr": "Le public chante",
+      "en": "Crowd singing"
+    },
+    "alt": {
+      "fr": "Un chanteur, micro en main, agite un drapeau sur une scène enfumée.",
+      "en": "A singer holding a microphone waves a flag on a smoky stage."
+    },
+    "width": 5327,
+    "height": 3544,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 0,
+      "aperture": 0,
+      "shutter": "—",
+      "iso": 0
+    }
+  },
+  {
+    "id": "19-dsc-8011",
+    "title": {
+      "fr": "Le micro",
+      "en": "The mic"
+    },
+    "alt": {
+      "fr": "Gros plan en noir et blanc d'un chanteur qui tient son micro à deux mains.",
+      "en": "Black and white close-up of a singer holding his microphone with both hands."
+    },
+    "width": 5327,
+    "height": 3544,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 0,
+      "aperture": 0,
+      "shutter": "—",
+      "iso": 0
+    }
+  },
+  {
+    "id": "20-dsc-8024",
+    "title": {
+      "fr": "Lumière jaune",
+      "en": "Yellow light"
+    },
+    "alt": {
+      "fr": "Un artiste en contre-jour devant une lumière jaune vif.",
+      "en": "A performer backlit against a bright yellow light."
+    },
+    "width": 3190,
+    "height": 4795,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 0,
+      "aperture": 0,
+      "shutter": "—",
+      "iso": 0
+    }
+  },
+  {
+    "id": "21-dsc-8051",
+    "title": {
+      "fr": "Caméscope",
+      "en": "Camcorder"
+    },
+    "alt": {
+      "fr": "Un homme aux cheveux longs filme avec un caméscope, éclairé en bleu et rouge.",
+      "en": "A man with long hair films with a camcorder, lit in blue and red."
+    },
+    "width": 5327,
+    "height": 3544,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 0,
+      "aperture": 0,
+      "shutter": "—",
+      "iso": 0
+    }
+  },
+  {
+    "id": "22--mg-8909",
+    "title": {
+      "fr": "Le pilote",
+      "en": "The driver"
+    },
+    "alt": {
+      "fr": "Un pilote casqué au volant d'une voiture de course, vu par la fenêtre.",
+      "en": "A helmeted driver at the wheel of a race car, seen through the window."
+    },
+    "width": 2427,
+    "height": 1618,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 35,
+      "aperture": 5.6,
+      "shutter": "1/200",
+      "iso": 0
+    }
+  },
+  {
+    "id": "23--mg-9137",
+    "title": {
+      "fr": "Drift",
+      "en": "Drift"
+    },
+    "alt": {
+      "fr": "Une voiture blanche en dérapage sur le circuit, vue d'en haut, avec de la fumée bleue.",
+      "en": "A white car drifting on the track, seen from above, with blue smoke."
+    },
+    "width": 4761,
+    "height": 3174,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 35,
+      "aperture": 22,
+      "shutter": "1/200",
+      "iso": 0
+    }
+  },
+  {
+    "id": "24--mg-9153",
+    "title": {
+      "fr": "Dans la fumée",
+      "en": "Into the smoke"
+    },
+    "alt": {
+      "fr": "Une voiture noire en dérapage dans un virage, laissant un grand nuage de fumée.",
+      "en": "A black car drifting through a corner, leaving a large cloud of smoke."
+    },
+    "width": 3550,
+    "height": 2367,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 35,
+      "aperture": 22,
+      "shutter": "1/200",
+      "iso": 0
+    }
+  },
+  {
+    "id": "25-dsc03790",
+    "title": {
+      "fr": "Éolienne",
+      "en": "Wind turbine"
+    },
+    "alt": {
+      "fr": "Une petite éolienne sur un ciel orange uni.",
+      "en": "A small wind turbine against a plain orange sky."
+    },
+    "width": 5148,
+    "height": 3432,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 70,
+      "aperture": 10,
+      "shutter": "1/320",
+      "iso": 100
+    }
+  },
+  {
+    "id": "26-cyberpunk-v2",
+    "title": {
+      "fr": "Les monteurs",
+      "en": "Line workers"
+    },
+    "alt": {
+      "fr": "Deux ouvriers sur un pylône électrique, sur un fond jaune vif.",
+      "en": "Two workers on an electricity pylon, against a bright yellow background."
+    },
+    "width": 3510,
+    "height": 5265,
+    "sizes": [
+      640,
+      1280,
+      2048
+    ],
+    "exif": {
+      "focalLength": 35,
+      "aperture": 5.6,
+      "shutter": "1/200",
+      "iso": 160
+    }
+  }
+]
