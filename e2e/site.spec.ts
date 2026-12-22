@@ -5,6 +5,7 @@ import { listPages } from '../src/render/routes';
 
 const pages = listPages('http://localhost:4173').filter((entry) => entry.path !== '/404.html');
 const mobileWidth = 390;
+const minimumTouchSize = 44;
 
 function findDemoPath(demo: string): string {
   const project = fr.projects.find((candidate) => candidate.demo === demo);
@@ -241,6 +242,11 @@ test.describe('petit écran', () => {
 
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(mobileWidth);
+      expect(box.height).toBeGreaterThanOrEqual(minimumTouchSize);
+
+      const languageBox = await page.locator('.site-header .language-link').boundingBox();
+
+      expect(languageBox?.height).toBeGreaterThanOrEqual(minimumTouchSize);
     });
   }
 });

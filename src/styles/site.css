@@ -736,13 +736,14 @@ main h1 {
 
   .site-nav a {
     flex: 1;
-    padding: 8px 4px;
+    padding: 12px 4px;
     font-size: 0.9rem;
     text-align: center;
   }
 
   .language-link {
     order: 1;
+    padding: 10px 0;
   }
 
   .hero {
