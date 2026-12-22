@@ -1,5 +1,7 @@
 import '../styles/site.css';
+import { mountCopyEmail } from './copy-email';
 import { mountInk } from './ink';
+import { mountMagnetic } from './magnetic';
 import { mount as mountCar } from './demos/car';
 import { mount as mountKiosk } from './demos/kiosk';
 import { mount as mountNova } from './demos/nova';
@@ -41,3 +43,8 @@ function mountDemosWhenVisible(): void {
 
 document.querySelectorAll<HTMLElement>('[data-ink]').forEach(mountInk);
 mountDemosWhenVisible();
+
+document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((button) => {
+  mountCopyEmail(button);
+  mountMagnetic(button);
+});

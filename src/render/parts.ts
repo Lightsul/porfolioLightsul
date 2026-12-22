@@ -1,5 +1,6 @@
 import { siteImages } from '../content';
-import type { ImageRef } from '../content/types';
+import type { ImageRef, Project, UiCopy } from '../content/types';
+import { renderDemo } from './demos';
 import { html } from './html';
 import type { SafeHtml } from './html';
 
@@ -42,4 +43,33 @@ export function picture(
 
 export function externalLink(href: string, label: string): SafeHtml {
   return html`<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+}
+
+function renderProjectText(project: Project): SafeHtml {
+  return html`<small class="who">${project.context}, ${project.period}</small>
+    <h3>${project.title}</h3>
+    <p>${project.short}</p>
+    <p class="stack">${project.stack.join(', ')}</p>`;
+}
+
+// href est passé par l'appelant : parts.ts ne connaît pas la langue
+export function projectRow(
+  project: Project,
+  ui: UiCopy,
+  side: 'left' | 'right',
+  href: string,
+): SafeHtml {
+  return html`<article class="row row-${side}">
+    ${renderDemo(project.demo, ui.demos)}
+    <div class="row-text">
+      ${renderProjectText(project)}
+      <a class="button button-light" href="${href}">${ui.project.seeProject}</a>
+    </div>
+  </article>`;
+}
+
+export function projectCard(project: Project, ui: UiCopy): SafeHtml {
+  return html`<article class="card">
+    ${renderDemo(project.demo, ui.demos)} ${renderProjectText(project)}
+  </article>`;
 }
