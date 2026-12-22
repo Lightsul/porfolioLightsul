@@ -35,6 +35,7 @@ export function renderProject(locale: Locale, slug: ProjectSlug): SafeHtml {
   const next = findProjectAt(locale, (index + 1) % projects.length);
   const paragraphs = project.paragraphs.map((text) => html`<p>${text}</p>`);
   const highlights = project.highlights.map((text) => html`<li>${text}</li>`);
+  const hasHighlights = project.highlights.length > 0;
 
   return html`<article class="project-page">
     <header class="page-head">
@@ -45,9 +46,12 @@ export function renderProject(locale: Locale, slug: ProjectSlug): SafeHtml {
     ${renderDemo(project.demo, ui.demos)} ${renderImage(locale, project)}
     <div class="project-body">
       ${paragraphs}
-      <ul class="highlights">
-        ${highlights}
-      </ul>
+      ${
+        hasHighlights &&
+        html`<ul class="highlights">
+          ${highlights}
+        </ul>`
+      }
       <p class="stack"><strong>${ui.project.stack}</strong> ${project.stack.join(', ')}</p>
     </div>
     <nav class="project-nav">
@@ -60,7 +64,7 @@ export function renderProject(locale: Locale, slug: ProjectSlug): SafeHtml {
         data-next-project
         href="${localePath(locale, `/projets/${next.slug}/`)}"
       >
-        ${ui.project.next} ${next.title}
+        ${ui.project.next} <span class="next-title">${next.title}</span>
       </a>
     </nav>
   </article>`;

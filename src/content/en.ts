@@ -16,7 +16,6 @@ export const en: SiteContent = {
       contact: 'Contact',
       skip: 'Skip to content',
       otherLanguage: 'Français',
-      otherLanguageName: 'Français, voir le site en français',
     },
     hero: {
       greeting: ['Hi,', 'I’m', 'Edwin'],
@@ -44,7 +43,6 @@ export const en: SiteContent = {
       seeProject: 'See the project',
       stack: 'Tools',
       next: 'Next project',
-      back: 'Back to projects',
       allProjects: 'All projects',
     },
     projectsPage: {
@@ -95,7 +93,6 @@ export const en: SiteContent = {
       body: 'This page does not exist or has been moved.',
       back: 'Back to home',
     },
-    footer: { rights: 'All rights reserved.' },
     photoComing: 'Photo coming soon',
     demos: {
       car: {
@@ -158,6 +155,7 @@ export const en: SiteContent = {
       robot: {
         prompt: 'Draw a line, the robot follows it.',
         label: 'Drawing area',
+        replay: 'Replay',
       },
       kiosk: {
         prompt: 'Touch a snack, the inventory follows.',

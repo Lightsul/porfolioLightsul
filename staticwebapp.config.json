@@ -37,7 +37,6 @@
     }
   },
   "mimeTypes": {
-    ".avif": "image/avif",
-    ".webmanifest": "application/manifest+json"
+    ".avif": "image/avif"
   }
 }

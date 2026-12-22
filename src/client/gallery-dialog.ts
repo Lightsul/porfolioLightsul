@@ -1,26 +1,19 @@
+import { find } from './demos/dom';
+
 export function mountGalleryDialog(root: HTMLElement): void {
-  const dialog = root.querySelector<HTMLDialogElement>('[data-photo-dialog]');
-
-  if (!dialog) {
-    return;
-  }
-
-  const image = dialog.querySelector<HTMLImageElement>('.photo-dialog-image');
-  const title = dialog.querySelector<HTMLElement>('.photo-dialog-title');
-  const settings = dialog.querySelector<HTMLElement>('.photo-dialog-settings');
-  const closeButton = dialog.querySelector<HTMLButtonElement>('[data-photo-close]');
-
-  if (!image || !title || !settings || !closeButton) {
-    return;
-  }
+  const dialog = find<HTMLDialogElement>(root, '[data-photo-dialog]');
+  const image = find<HTMLImageElement>(dialog, '.photo-dialog-image');
+  const title = find<HTMLElement>(dialog, '.photo-dialog-title');
+  const settings = find<HTMLElement>(dialog, '.photo-dialog-settings');
+  const closeButton = find<HTMLButtonElement>(dialog, '[data-photo-close]');
 
   let openedFrom: HTMLButtonElement | null = null;
 
   const openPhoto = (button: HTMLButtonElement): void => {
     const data = button.dataset;
 
-    image.src = data.photoSrc ?? '';
     image.srcset = data.photoSrcset ?? '';
+    image.src = data.photoSrc ?? '';
     image.alt = data.photoAlt ?? '';
     title.textContent = data.photoTitle ?? '';
     settings.textContent = data.photoSettings ?? '';

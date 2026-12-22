@@ -65,7 +65,7 @@ export interface DemoCopy {
     }[];
     unit: string;
   };
-  robot: { prompt: string; label: string };
+  robot: { prompt: string; label: string; replay: string };
   kiosk: {
     prompt: string;
     items: readonly { name: string; stock: number }[];
@@ -85,7 +85,6 @@ export interface UiCopy {
     contact: string;
     skip: string;
     otherLanguage: string;
-    otherLanguageName: string;
   };
   hero: {
     greeting: readonly [string, string, string];
@@ -110,7 +109,6 @@ export interface UiCopy {
     seeProject: string;
     stack: string;
     next: string;
-    back: string;
     allProjects: string;
   };
   projectsPage: { title: string; intro: string };
@@ -124,7 +122,6 @@ export interface UiCopy {
     readReadme: string;
   };
   notFound: { title: string; body: string; back: string };
-  footer: { rights: string };
   photoComing: string;
   demos: DemoCopy;
 }
@@ -141,31 +138,22 @@ export interface SiteImage {
   width: number;
   height: number;
   sizes: readonly number[];
-  lqip: string;
-  cutout?: boolean;
 }
 
-export type PhotoCategory = 'street' | 'portrait' | 'stage' | 'landscape';
-
 export interface Exif {
-  camera: string;
-  lens: string;
   focalLength: number;
   aperture: number;
   shutter: string;
   iso: number;
-  takenAt?: string;
 }
 
-// Forme de photos.generated.json, sans l'histogramme (inutile pour la galerie)
+// Forme de photos.generated.json
 export interface Photo {
   id: string;
-  category: PhotoCategory;
   title: { fr: string; en: string };
   alt: { fr: string; en: string };
   width: number;
   height: number;
   sizes: readonly number[];
-  lqip: string;
   exif: Exif;
 }

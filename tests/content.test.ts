@@ -6,7 +6,9 @@ import type { Locale } from '../src/content/types';
 const locales: Locale[] = ['fr', 'en'];
 
 function slugsOfGroup(locale: Locale, group: string): string[] {
-  return content[locale].projects.filter((project) => project.group === group).map((p) => p.slug);
+  return content[locale].projects
+    .filter((project) => project.group === group)
+    .map((project) => project.slug);
 }
 
 describe('contenu', () => {

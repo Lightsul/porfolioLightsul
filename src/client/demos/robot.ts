@@ -88,6 +88,8 @@ export function mount(root: HTMLElement): void {
     drawnPoints = null;
   });
 
+  find<HTMLButtonElement>(root, '[data-replay]').addEventListener('click', followLine);
+
   setDefaultLine();
   followLine();
 }

@@ -7,11 +7,18 @@ export function mount(root: HTMLElement): void {
   const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('.questions button'));
   const answers = Array.from(root.querySelectorAll<HTMLElement>('.answers > div'));
   const fullTexts = answers.map((answer) => find(answer, '.answer-text').textContent ?? '');
+  const answersBox = find<HTMLElement>(root, '.answers');
   let typingTimer: number | undefined;
 
   function showDetails(answer: HTMLElement): void {
     find<HTMLElement>(answer, 'blockquote').hidden = false;
     find<HTMLElement>(answer, '.verified').hidden = false;
+  }
+
+  // Pendant la frappe, la région live attend la fin pour annoncer la réponse entière
+  function finishTyping(answer: HTMLElement): void {
+    showDetails(answer);
+    answersBox.setAttribute('aria-busy', 'false');
   }
 
   function showAnswer(index: number): void {
@@ -34,12 +41,13 @@ export function mount(root: HTMLElement): void {
 
     if (prefersReducedMotion()) {
       text.textContent = fullText;
-      showDetails(answer);
+      finishTyping(answer);
       return;
     }
 
     let written = 0;
     text.textContent = '';
+    answersBox.setAttribute('aria-busy', 'true');
 
     typingTimer = window.setInterval(() => {
       written += 1;
@@ -47,7 +55,7 @@ export function mount(root: HTMLElement): void {
 
       if (written >= fullText.length) {
         window.clearInterval(typingTimer);
-        showDetails(answer);
+        finishTyping(answer);
       }
     }, typingDelay);
   }

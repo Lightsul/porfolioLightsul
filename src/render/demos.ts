@@ -84,7 +84,7 @@ function renderNova(copy: DemoCopy['nova']): SafeHtml {
   return html`
     <p><b>${copy.prompt}</b></p>
     <div class="questions">${questions}</div>
-    <div class="answers" aria-live="polite">${answers}</div>
+    <div class="answers" aria-live="polite" aria-busy="false">${answers}</div>
     <small>${copy.note}</small>
   `;
 }
@@ -133,6 +133,7 @@ function renderRobot(copy: DemoCopy['robot']): SafeHtml {
         <circle cx="12" r="4" fill="#ffffff" />
       </g>
     </svg>
+    <div><button class="button button-light" type="button" data-replay>${copy.replay}</button></div>
   `;
 }
 

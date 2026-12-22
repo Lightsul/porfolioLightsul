@@ -72,6 +72,11 @@ function renderNavLink(href: string, label: string, isCurrent: boolean): SafeHtm
 }
 
 function renderLanguageLink(shell: PageShell): SafeHtml {
+  // La 404 n'a pas de page équivalente dans l'autre langue
+  if (!shell.indexable) {
+    return html``;
+  }
+
   const { nav } = content[shell.locale].ui;
   const otherLocale = shell.locale === 'fr' ? 'en' : 'fr';
 
@@ -80,7 +85,6 @@ function renderLanguageLink(shell: PageShell): SafeHtml {
     href="${shell.alternatePath}"
     hreflang="${otherLocale}"
     lang="${otherLocale}"
-    aria-label="${nav.otherLanguageName}"
     >${nav.otherLanguage}</a
   >`;
 }
