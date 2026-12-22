@@ -963,3 +963,49 @@ main h1 {
     gap: 20px 12px;
   }
 }
+
+/* Page Parcours */
+
+.timeline {
+  max-width: 48em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline-entry {
+  padding: 28px 0;
+  border-top: 1px solid var(--panel);
+}
+
+.timeline-entry h2 {
+  margin-bottom: 6px;
+  font-size: clamp(24px, 2.2vw, 32px);
+  font-stretch: 85%;
+  line-height: 1.15;
+}
+
+.timeline-where {
+  margin: 0 0 14px;
+}
+
+.timeline-organization {
+  font-weight: 700;
+}
+
+.timeline-place {
+  color: var(--soft);
+}
+
+.timeline-place::before {
+  content: '· ';
+}
+
+.timeline-points {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.timeline-points li + li {
+  margin-top: 6px;
+}

@@ -1,6 +1,6 @@
 import { content } from '../content';
 import type { Locale } from '../content/types';
-import { html, type SafeHtml } from './html';
+import type { SafeHtml } from './html';
 import { localePath, renderLayout, type NavKey } from './layout';
 import { renderGallery } from './pages/gallery';
 import { renderHome } from './pages/home';
@@ -8,6 +8,7 @@ import { renderNotFoundBody } from './pages/not-found';
 import { renderProject } from './pages/project';
 import { renderProjects } from './pages/projects';
 import { renderSiteCase } from './pages/site-case';
+import { renderTimeline } from './pages/timeline';
 
 export interface Assets {
   scripts: string[];
@@ -24,7 +25,6 @@ export interface PageEntry {
 
 const locales: Locale[] = ['fr', 'en'];
 
-// Pour l'instant ces pages n'ont qu'un titre, les vraies arrivent plus tard
 function createSimplePage(
   locale: Locale,
   frenchPath: string,
@@ -86,10 +86,6 @@ function createNotFoundPage(siteUrl: string): PageEntry {
   };
 }
 
-function renderTitleOnly(title: string): SafeHtml {
-  return html`<h1>${title}</h1>`;
-}
-
 function createPagesForLocale(locale: Locale, siteUrl: string): PageEntry[] {
   const { ui, projects } = content[locale];
   const pages = [
@@ -133,7 +129,7 @@ function createPagesForLocale(locale: Locale, siteUrl: string): PageEntry[] {
       '/parcours/',
       ui.timeline.title,
       'timeline',
-      renderTitleOnly(ui.timeline.title),
+      renderTimeline(locale),
       siteUrl,
     ),
   );

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { fr } from '../src/content/fr';
 
 function collectConsole(page: Page): string[] {
   const problems: string[] = [];
@@ -127,4 +128,15 @@ test('un clic ouvre la photo en grand', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.locator('dialog')).toBeHidden();
   await expect(thumbnail).toBeFocused();
+});
+
+test("le parcours suit l'ordre du contenu", async ({ page }) => {
+  const problems = collectConsole(page);
+
+  await page.goto('/parcours/');
+
+  const expected = fr.timeline.map((entry) => entry.organization);
+
+  await expect(page.locator('ol.timeline .timeline-organization')).toHaveText(expected);
+  expect(problems).toEqual([]);
 });
