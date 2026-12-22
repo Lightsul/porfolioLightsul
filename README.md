@@ -1,83 +1,49 @@
 # Portfolio d'Edwin Yang
 
-[![CI](https://github.com/Lightsul/porfolioLightsul/actions/workflows/ci.yml/badge.svg)](https://github.com/Lightsul/porfolioLightsul/actions/workflows/ci.yml)
+Portfolio bilingue (français et anglais) d'Edwin Qi Hua Yang, étudiant en génie informatique à Polytechnique Montréal. Il présente ses projets (avec une petite démo interactive pour chacun), sa galerie de photos et son parcours.
 
-Portfolio bilingue (français et anglais) d'Edwin Qi Hua Yang, étudiant en génie informatique à Polytechnique Montréal.
+Le site est entièrement statique : chaque page est du HTML généré au build, avec un seul fichier CSS et un seul petit module JavaScript.
 
-C'est un site entièrement statique, conçu comme un projet d'ingénierie : exigences écrites avant le code, modèle de menaces, décisions documentées et sécurité vérifiée par des tests.
-
-![Aperçu du portfolio](public/og.jpg)
-
-## Points clés
-
-- **CSP stricte**, sans `unsafe-inline` ni `unsafe-eval`, testée en local avec les headers de production.
-- **Aucun tiers** : pas de cookie, pas de tracker, polices auto-hébergées.
-- **Vie privée** : les photos publiées ne contiennent aucune métadonnée (GPS, EXIF, XMP, IPTC), et un test le vérifie.
-- **Contenu typé** : un texte manquant dans une langue fait échouer le typecheck.
-- **Accessibilité** : navigation au clavier et respect de `prefers-reduced-motion`.
-
-## Technologies
-
-| Domaine     | Outils                                                      |
-| ----------- | ----------------------------------------------------------- |
-| Interface   | React 19, TypeScript strict, Tailwind CSS v4, Motion, Lenis |
-| Build       | Vite                                                        |
-| Tests       | Vitest, Playwright, ESLint                                  |
-| Images      | sharp, exifr                                                |
-| Hébergement | Azure Static Web Apps, GitHub Actions                       |
-
-## Démarrage
+## Commandes
 
 Prérequis : Node.js 24 et Google Chrome (pour les tests e2e).
 
-```bash
-npm ci
-npm run dev        # http://localhost:5173, sans CSP
-```
+| Commande              | Rôle                                                                        |
+| --------------------- | --------------------------------------------------------------------------- |
+| `npm ci`              | Installe les dépendances                                                    |
+| `npm run dev`         | Serveur de développement sur http://localhost:5173 (sans CSP)               |
+| `npm run build`       | Vérifie les types, construit le JS et le CSS, puis génère les pages `dist/` |
+| `npm run preview`     | Sert `dist/` sur http://localhost:4173 avec les headers de production       |
+| `npm run lint`        | ESLint, dont les règles qui interdisent `innerHTML`, `eval`, etc.           |
+| `npm run format`      | Formate le code avec Prettier (`format:check` vérifie sans écrire)          |
+| `npm test`            | Tests Vitest : contenu, gabarits, pages construites, sécurité               |
+| `npx playwright test` | Tests e2e (ordinateur et mobile) sur `npm run preview`                      |
+| `npm run photos`      | Traite les photos et le portrait (voir plus bas)                            |
 
-Pour tester avec les headers de production :
+Lance `npm run build` avant `npm test` et `npx playwright test` : ils lisent `dist/` sans le reconstruire.
 
-```bash
-npm run build
-npm run preview    # http://localhost:4173
-```
-
-| Commande              | Rôle                                                                      |
-| --------------------- | ------------------------------------------------------------------------- |
-| `npm run lint`        | ESLint, dont les règles anti-XSS                                          |
-| `npm run typecheck`   | TypeScript strict                                                         |
-| `npm test`            | Tests unitaires : contenu, métadonnées des images, courriel, CSP du build |
-| `npx playwright test` | Tests e2e, ordinateur et mobile                                           |
-| `npm run photos`      | Traitement des photos                                                     |
-
-Lance `npm run build` avant les tests : ils vérifient le contenu de `dist/`, sans le reconstruire.
-
-## Architecture
+## Structure
 
 ```
 src/
-├─ content/      textes FR et EN, typés par types.ts
-├─ components/   sections et éléments d'interface
-├─ pages/        accueil, études de cas, 404
-├─ i18n/         choix de la langue
-├─ hooks/ lib/   mouvement réduit, défilement, courriel
-└─ styles/       tokens et styles Tailwind
-scripts/         traitement des photos, contrôles du repo
-tests/  e2e/     tests unitaires et tests de bout en bout
-docs/            exigences, architecture, menaces, décisions
+├─ content/   textes FR et EN (types.ts, fr.ts, en.ts), liens, données générées par les photos
+├─ render/    fonctions qui produisent le HTML : gabarit, pages, liste des pages (routes.ts)
+├─ client/    le module JavaScript du navigateur : menu, courriel, galerie, démos
+├─ lib/       assemblage du courriel
+└─ styles/    site.css, le seul fichier CSS
+scripts/      génération des pages, traitement des photos, vérification des actions GitHub
+tests/        tests Vitest
+e2e/          tests Playwright
 ```
 
-- **Langue :** elle suit le navigateur, avec le français par défaut. Elle n'est ni dans l'URL ni stockée.
-- **Headers :** `staticwebapp.config.json` est la seule source. `vite preview` les réutilise tels quels.
-- **Images :** les fichiers `src/content/*.generated.json` sont écrits par `npm run photos`. Ne les modifie pas à la main.
+## Ajouter un projet
 
-## Modifier le contenu
+1. Si le projet a une nouvelle démo, ajoute son nom à `DemoId` dans `src/content/types.ts` (et le code de la démo dans `src/client/demos/`).
+2. Ajoute le projet dans `src/content/fr.ts` et dans `src/content/en.ts`, au même endroit dans les deux fichiers. Le slug (`ProjectSlug` dans `types.ts`) est le même dans les deux langues.
 
-Les textes sont dans `src/content/fr/` et `src/content/en/`. Chaque changement se fait dans les deux langues.
+Rien d'autre à toucher : les pages, le sitemap et les tests e2e suivent la liste de `listPages` dans `src/render/routes.ts`. Un champ manquant dans une langue fait échouer le typecheck.
 
-Pour ajouter une étude de cas, ajoute aussi son adresse dans `vite.config.ts` (sitemap) et dans `e2e/site.spec.ts`.
-
-### Ajouter des photos
+## Ajouter des photos
 
 1. Place les originaux dans `photos-src/`. Ce dossier est ignoré par Git, car les originaux peuvent contenir une position GPS.
 2. Décris-les dans `photos-src/meta.json` :
@@ -101,48 +67,48 @@ Pour ajouter une étude de cas, ajoute aussi son adresse dans `vite.config.ts` (
 3. Lance `npm run photos`.
 4. Commite `public/photos/` et `src/content/photos.generated.json`.
 
-Le script traite aussi le portrait (`portrait-src/edwin.jpg` ou `.png` détouré) et la photo d'équipe (`photos-src/projects/esteban-team.jpg`).
+Les fichiers `src/content/*.generated.json` sont écrits par le script : ne les modifie pas à la main.
 
 ## Déploiement
 
-Chaque push sur `main` publie le site, et chaque PR interne crée un environnement de préproduction. Configuration initiale :
+Chaque push sur `main` publie `dist/` sur Azure Static Web Apps, et chaque PR interne crée un environnement de préproduction (`.github/workflows/deploy.yml`). Il faut :
+
+- le secret GitHub `AZURE_STATIC_WEB_APPS_API_TOKEN` (le token de déploiement) ;
+- la variable GitHub `SITE_URL`, l'adresse publique du site, utilisée pour les liens canoniques, `sitemap.xml` et `robots.txt`.
 
 ```bash
-# 1. Créer la ressource Azure (plan gratuit)
 az login
 az group create -n rg-portfolio -l eastus2
 az staticwebapp create -n edwin-portfolio -g rg-portfolio -l eastus2 --sku Free
 
-# 2. Enregistrer le token de déploiement comme secret GitHub
 az staticwebapp secrets list -n edwin-portfolio -g rg-portfolio --query properties.apiKey -o tsv \
   | gh secret set AZURE_STATIC_WEB_APPS_API_TOKEN
 
-# 3. Définir l'URL publique (partage social, robots.txt, sitemap.xml)
 gh variable set SITE_URL --body "https://$(az staticwebapp show -n edwin-portfolio -g rg-portfolio --query defaultHostname -o tsv)"
 ```
 
-Protège ensuite `main` et exige le contrôle `verify` (Settings → Rules) : le déploiement n'attend pas la CI de lui-même.
+`staticwebapp.config.json` n'est pas dans `dist/` : c'est le paramètre `config_file_location` du workflow qui publie les headers. Protège ensuite `main` et exige le contrôle `verify` de la CI.
 
-Pour un domaine personnalisé, lance `az staticwebapp hostname set -n edwin-portfolio -g rg-portfolio --hostname ton-domaine.ca`, puis mets à jour la variable `SITE_URL`.
+## Choix techniques
 
-## Documentation
+**Site statique, sans backend.** Il n'y a ni serveur, ni base de données, ni compte, ni formulaire. Il n'y a donc rien à pirater côté serveur, et l'hébergement est gratuit et simple.
 
-- [Exigences produit](docs/01-PRD.md)
-- [Architecture](docs/02-architecture.md)
-- [Modèle de menaces](docs/03-threat-model.md)
-- [Plan de tests](docs/04-plan-de-tests.md)
-- [Feuille de route](docs/05-feuille-de-route.md)
-- [Décisions d'architecture](docs/adr/)
-- [Politique de sécurité et signalement d'une faille](SECURITY.md)
+**Pages générées au build, sans React.** Des fonctions TypeScript prennent le contenu et la langue, puis renvoient le HTML d'une page. Le contenu est surtout du texte : le navigateur n'a pas besoin d'un framework pour l'afficher, et le HTML est lisible sans JavaScript. Les gabarits (`src/render/html.ts`) échappent chaque valeur insérée ; le HTML de confiance doit être marqué explicitement avec `raw()`. Le seul JavaScript sert au menu, au bouton du courriel, à la galerie et aux démos.
 
-Les documents de conception datent d'avant le code. En cas d'écart, le code fait foi.
+**Langue dans l'adresse.** Le français est à la racine et l'anglais sous `/en/`, avec les mêmes chemins (`/projets/nova/` et `/en/projets/nova/`). Chaque page a un lien canonique et des liens `hreflang`. Une adresse par langue se partage, s'indexe et se teste mieux qu'une langue devinée à partir du navigateur.
+
+**CSP stricte.** La politique n'autorise que les ressources du même domaine : ni `unsafe-inline` ni `unsafe-eval`. Le HTML n'a donc aucun script ni style en ligne, et les animations passent par le CSSOM. `vite preview` réutilise les headers de `staticwebapp.config.json`, ce qui permet de tester la CSP en local comme en production. Le détail est dans [SECURITY.md](SECURITY.md).
+
+**Pipeline photo et suppression des EXIF.** Les originaux peuvent contenir une position GPS. `npm run photos` lit seulement quelques champs techniques (boîtier, objectif, ouverture, ISO…), puis `sharp` réécrit chaque image en AVIF et WebP sans aucune métadonnée. Un test vérifie que rien de `public/` n'en contient. Les originaux restent hors de Git.
+
+**Polices locales.** Anybody et Figtree viennent de Fontsource et sont servies par le site lui-même. Aucune requête ne part vers un autre domaine, donc pas de fuite d'adresse IP vers un tiers et une CSP plus simple.
+
+**Azure Static Web Apps.** Le plan gratuit suffit pour un site statique. Il permet de définir les headers de sécurité dans un fichier (`staticwebapp.config.json`) et de renvoyer une vraie 404 pour une adresse inconnue.
 
 ## Licence
 
 Le code est sous [licence MIT](LICENSE) : tu peux le réutiliser en gardant la mention de copyright.
 
-Cette licence **ne couvre pas** les photos et images (`public/photos/`, `public/images/`, `public/og.jpg`) ni les textes personnels (`src/content/fr/`, `src/content/en/`). Tous droits réservés : demande une autorisation avant de les réutiliser.
+Cette licence **ne couvre pas** les photos et images (`public/photos/`, `public/images/`, `public/og.jpg`) ni les textes personnels (`src/content/fr.ts`, `src/content/en.ts`). Tous droits réservés : demande une autorisation avant de les réutiliser.
 
-## Crédits
-
-Polices sous licence SIL OFL, via Fontsource : Anton, Instrument Serif, Inter et JetBrains Mono.
+Polices sous licence SIL OFL, via Fontsource : Anybody et Figtree.
