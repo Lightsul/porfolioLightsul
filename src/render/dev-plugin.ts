@@ -1,6 +1,8 @@
 import type { Plugin } from 'vite';
 import type { PageEntry } from './routes';
 
+const siteUrl = (process.env.VITE_SITE_URL ?? 'https://example.com').replace(/\/$/, '');
+
 export function devPagesPlugin(): Plugin {
   return {
     name: 'dev-pages',
@@ -17,7 +19,7 @@ export function devPagesPlugin(): Plugin {
           const url = request.url ?? '/';
           const pathname = url.split('?')[0];
           const routes = await server.ssrLoadModule('/src/render/routes.ts');
-          const pages = routes.listPages() as PageEntry[];
+          const pages = routes.listPages(siteUrl) as PageEntry[];
           const page = pages.find((entry) => entry.path === pathname);
 
           if (!page) {

@@ -1,4 +1,8 @@
+import { content } from '../content';
+import type { Locale } from '../content/types';
 import { html } from './html';
+import { localePath, renderLayout, type NavKey } from './layout';
+import { renderNotFoundBody } from './pages/not-found';
 
 export interface Assets {
   scripts: string[];
@@ -7,29 +11,97 @@ export interface Assets {
 
 export interface PageEntry {
   path: string;
+  locale: Locale;
+  alternatePath: string;
+  inSitemap: boolean;
   render(assets: Assets): string;
 }
 
-// Page temporaire, remplacée quand le vrai contenu arrive
-function renderHome(assets: Assets): string {
-  const styleLinks = assets.styles.map((href) => html`<link rel="stylesheet" href="${href}" />`);
-  const scriptTags = assets.scripts.map(
-    (src) => html`<script type="module" src="${src}"></script>`,
-  );
+const locales: Locale[] = ['fr', 'en'];
 
-  return html`<!doctype html>
-    <html lang="fr">
-      <head>
-        <meta charset="utf-8" />
-        <title>Edwin Yang</title>
-        ${styleLinks} ${scriptTags}
-      </head>
-      <body>
-        <h1>Salut</h1>
-      </body>
-    </html>`.value;
+// Pour l'instant ces pages n'ont qu'un titre, les vraies arrivent plus tard
+function createSimplePage(
+  locale: Locale,
+  frenchPath: string,
+  title: string,
+  nav: NavKey,
+  siteUrl: string,
+): PageEntry {
+  const path = localePath(locale, frenchPath);
+  const alternateLocale = locale === 'fr' ? 'en' : 'fr';
+  const alternatePath = localePath(alternateLocale, frenchPath);
+
+  return {
+    path,
+    locale,
+    alternatePath,
+    inSitemap: true,
+    render(assets) {
+      const { meta } = content[locale].ui;
+      const shell = {
+        locale,
+        path,
+        alternatePath,
+        title: nav === 'home' ? title : `${title} | Edwin Yang`,
+        description: meta.description,
+        nav,
+        body: html`<h1>${title}</h1>`,
+      };
+
+      return renderLayout(shell, assets, siteUrl);
+    },
+  };
 }
 
-export function listPages(): PageEntry[] {
-  return [{ path: '/', render: renderHome }];
+function createNotFoundPage(siteUrl: string): PageEntry {
+  const path = '/404.html';
+  const { ui } = content.fr;
+
+  return {
+    path,
+    locale: 'fr',
+    alternatePath: path,
+    inSitemap: false,
+    render(assets) {
+      const shell = {
+        locale: 'fr' as const,
+        path,
+        alternatePath: path,
+        title: `${ui.notFound.title} | Edwin Yang`,
+        description: ui.notFound.body,
+        nav: null,
+        body: renderNotFoundBody(),
+      };
+
+      return renderLayout(shell, assets, siteUrl);
+    },
+  };
+}
+
+function createPagesForLocale(locale: Locale, siteUrl: string): PageEntry[] {
+  const { ui, projects } = content[locale];
+  const pages = [
+    createSimplePage(locale, '/', ui.meta.title, 'home', siteUrl),
+    createSimplePage(locale, '/projets/', ui.projectsPage.title, 'projects', siteUrl),
+  ];
+
+  for (const project of projects) {
+    pages.push(
+      createSimplePage(locale, `/projets/${project.slug}/`, project.title, 'projects', siteUrl),
+    );
+  }
+
+  pages.push(
+    createSimplePage(locale, '/projets/ce-site/', ui.siteCase.title, 'projects', siteUrl),
+    createSimplePage(locale, '/galerie/', ui.gallery.title, 'gallery', siteUrl),
+    createSimplePage(locale, '/parcours/', ui.timeline.title, 'timeline', siteUrl),
+  );
+
+  return pages;
+}
+
+export function listPages(siteUrl: string): PageEntry[] {
+  const pages = locales.flatMap((locale) => createPagesForLocale(locale, siteUrl));
+
+  return [...pages, createNotFoundPage(siteUrl)];
 }
