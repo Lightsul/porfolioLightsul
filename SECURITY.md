@@ -4,7 +4,7 @@ Le code de ce portfolio est public : chacun peut l'auditer. Voici comment le sit
 
 ## Signaler une faille
 
-N'ouvre pas d'issue publique. Utilise le [signalement privé de GitHub](https://github.com/Lightsul/porfolioLightsul/security/advisories/new) (Security, puis Advisories, puis « Report a vulnerability »). Tu peux aussi utiliser le bouton de contact du site. Je réponds sous 7 jours.
+N'ouvre pas d'issue publique. Utilise le [signalement privé de GitHub](https://github.com/Lightsul/porfolioLightsul/security/advisories/new) (Security, puis Advisories, puis « Report a vulnerability »). Tu peux aussi utiliser le bouton de contact du site.
 
 ## Modèle de menace
 
@@ -56,7 +56,7 @@ Polices, images et scripts sont auto-hébergés. Il n'y a aucun tracker, aucun c
 ### 5. Le GPS des photos ne quitte jamais mon ordinateur
 
 - Les originaux (`photos-src/`, `portrait-src/`, `ressources/`) sont dans `.gitignore`, et la CI vérifie qu'ils ne sont jamais suivis par Git.
-- `npm run photos` ne lit qu'une liste blanche de champs EXIF techniques (boîtier, objectif, focale, ouverture, vitesse, ISO, date). `sharp` réécrit chaque image sans aucune métadonnée.
+- `npm run photos` ne lit qu'une liste blanche de champs EXIF techniques (focale, ouverture, vitesse, ISO). `sharp` réécrit chaque image sans aucune métadonnée.
 - Un test échoue si une image de `public/` contient des coordonnées GPS ou un bloc EXIF.
 
 Si un original est commité par erreur, l'historique Git le conserve. Il faut réécrire l'historique (`git filter-repo --path photos-src --invert-paths`), forcer le push, et considérer la position comme exposée.

@@ -28,7 +28,7 @@ Lance `npm run build` avant `npm test` et `npx playwright test` : ils lisent `di
 src/
 ├─ content/   textes FR et EN (types.ts, fr.ts, en.ts), liens, données générées par les photos
 ├─ render/    fonctions qui produisent le HTML : gabarit, pages, liste des pages (routes.ts)
-├─ client/    le module JavaScript du navigateur : menu, courriel, galerie, démos
+├─ client/    le module JavaScript du navigateur : courriel, galerie, démos
 ├─ lib/       assemblage du courriel
 └─ styles/    site.css, le seul fichier CSS
 scripts/      génération des pages, traitement des photos, vérification des actions GitHub
@@ -38,10 +38,14 @@ e2e/          tests Playwright
 
 ## Ajouter un projet
 
-1. Si le projet a une nouvelle démo, ajoute son nom à `DemoId` dans `src/content/types.ts` (et le code de la démo dans `src/client/demos/`).
-2. Ajoute le projet dans `src/content/fr.ts` et dans `src/content/en.ts`, au même endroit dans les deux fichiers. Le slug (`ProjectSlug` dans `types.ts`) est le même dans les deux langues.
+1. Ajoute le slug du projet à `ProjectSlug` dans `src/content/types.ts`.
+2. Ajoute le projet dans `src/content/fr.ts` et dans `src/content/en.ts`, au même endroit dans les deux fichiers. Le slug est le même dans les deux langues.
+3. Si le projet a une nouvelle démo :
+   - ajoute son nom à `DemoId` et son texte à `DemoCopy` dans `src/content/types.ts` (puis dans `fr.ts` et `en.ts`) ;
+   - ajoute son cas dans `renderDemoContent` (`src/render/demos.ts`) ;
+   - écris son code dans `src/client/demos/` et ajoute son montage dans `src/client/main.ts`.
 
-Rien d'autre à toucher : les pages, le sitemap et les tests e2e suivent la liste de `listPages` dans `src/render/routes.ts`. Un champ manquant dans une langue fait échouer le typecheck.
+Rien d'autre à toucher : les pages, le sitemap et les tests e2e suivent la liste de `listPages` dans `src/render/routes.ts`, et les tests de routes lisent les slugs dans `fr.projects`. Un champ manquant dans une langue fait échouer le typecheck.
 
 ## Ajouter des photos
 
@@ -52,7 +56,6 @@ Rien d'autre à toucher : les pages, le sitemap et les tests e2e suivent la list
    [
      {
        "file": "DSC01234.jpg",
-       "category": "street",
        "title": { "fr": "Pluie sur Saint-Denis", "en": "Rain on Saint-Denis" },
        "alt": {
          "fr": "Une passante sous un parapluie rouge, la nuit.",
@@ -62,7 +65,7 @@ Rien d'autre à toucher : les pages, le sitemap et les tests e2e suivent la list
    ]
    ```
 
-   Catégories : `street`, `portrait`, `stage`, `landscape`. Le titre et le texte `alt` sont obligatoires dans les deux langues.
+   Le titre et le texte `alt` sont obligatoires dans les deux langues.
 
 3. Lance `npm run photos`.
 4. Commite `public/photos/` et `src/content/photos.generated.json`.
@@ -93,13 +96,13 @@ gh variable set SITE_URL --body "https://$(az staticwebapp show -n edwin-portfol
 
 **Site statique, sans backend.** Il n'y a ni serveur, ni base de données, ni compte, ni formulaire. Il n'y a donc rien à pirater côté serveur, et l'hébergement est gratuit et simple.
 
-**Pages générées au build, sans React.** Des fonctions TypeScript prennent le contenu et la langue, puis renvoient le HTML d'une page. Le contenu est surtout du texte : le navigateur n'a pas besoin d'un framework pour l'afficher, et le HTML est lisible sans JavaScript. Les gabarits (`src/render/html.ts`) échappent chaque valeur insérée ; le HTML de confiance doit être marqué explicitement avec `raw()`. Le seul JavaScript sert au menu, au bouton du courriel, à la galerie et aux démos.
+**Pages générées au build, sans React.** Des fonctions TypeScript prennent le contenu et la langue, puis renvoient le HTML d'une page. Le contenu est surtout du texte : le navigateur n'a pas besoin d'un framework pour l'afficher, et le HTML est lisible sans JavaScript. Les gabarits (`src/render/html.ts`) échappent chaque valeur insérée ; le HTML de confiance doit être marqué explicitement avec `raw()`. Le seul JavaScript sert au bouton du courriel, à la galerie et aux démos.
 
 **Langue dans l'adresse.** Le français est à la racine et l'anglais sous `/en/`, avec les mêmes chemins (`/projets/nova/` et `/en/projets/nova/`). Chaque page a un lien canonique et des liens `hreflang`. Une adresse par langue se partage, s'indexe et se teste mieux qu'une langue devinée à partir du navigateur.
 
 **CSP stricte.** La politique n'autorise que les ressources du même domaine : ni `unsafe-inline` ni `unsafe-eval`. Le HTML n'a donc aucun script ni style en ligne, et les animations passent par le CSSOM. `vite preview` réutilise les headers de `staticwebapp.config.json`, ce qui permet de tester la CSP en local comme en production. Le détail est dans [SECURITY.md](SECURITY.md).
 
-**Pipeline photo et suppression des EXIF.** Les originaux peuvent contenir une position GPS. `npm run photos` lit seulement quelques champs techniques (boîtier, objectif, ouverture, ISO…), puis `sharp` réécrit chaque image en AVIF et WebP sans aucune métadonnée. Un test vérifie que rien de `public/` n'en contient. Les originaux restent hors de Git.
+**Pipeline photo et suppression des EXIF.** Les originaux peuvent contenir une position GPS. `npm run photos` lit seulement quelques réglages techniques (focale, ouverture, vitesse, ISO), puis `sharp` réécrit chaque image en AVIF et WebP sans aucune métadonnée. Un test vérifie que rien de `public/` n'en contient. Les originaux restent hors de Git.
 
 **Polices locales.** Anybody et Figtree viennent de Fontsource et sont servies par le site lui-même. Aucune requête ne part vers un autre domaine, donc pas de fuite d'adresse IP vers un tiers et une CSP plus simple.
 
