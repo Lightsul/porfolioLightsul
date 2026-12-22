@@ -2,6 +2,7 @@ import { content } from '../content';
 import type { Locale } from '../content/types';
 import { html, type SafeHtml } from './html';
 import { localePath, renderLayout, type NavKey } from './layout';
+import { renderGallery } from './pages/gallery';
 import { renderHome } from './pages/home';
 import { renderNotFoundBody } from './pages/not-found';
 import { renderProject } from './pages/project';
@@ -124,7 +125,7 @@ function createPagesForLocale(locale: Locale, siteUrl: string): PageEntry[] {
       '/galerie/',
       ui.gallery.title,
       'gallery',
-      renderTitleOnly(ui.gallery.title),
+      renderGallery(locale),
       siteUrl,
     ),
     createSimplePage(

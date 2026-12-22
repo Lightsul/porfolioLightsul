@@ -6,7 +6,7 @@
  * 1. Lit l'EXIF TECHNIQUE uniquement (liste blanche) des originaux de photos-src/.
  * 2. Réécrit chaque image SANS AUCUNE métadonnée (sharp n'en copie aucune par défaut :
  *    on n'appelle jamais .withMetadata() / .keepExif()). Le GPS ne sort donc jamais.
- * 3. Génère AVIF + WebP en 640 / 1280 / 2048 px, un LQIP base64 et un histogramme RGB 64 bins.
+ * 3. Génère AVIF + WebP en 640 / 1280 / 2048 px, un LQIP base64.
  * 4. Écrit les images dans public/ et les données dans src/content/*.generated.json.
  *
  * Les dossiers photos-src/ et portrait-src/ sont dans .gitignore : les originaux ne sont jamais commités.
@@ -54,32 +54,6 @@ const findSource = (dir: string, base: string) =>
 async function lqip(input: Sharp): Promise<string> {
   const buf = await input.clone().resize(20).webp({ quality: 40 }).toBuffer();
   return `data:image/webp;base64,${buf.toString('base64')}`;
-}
-
-async function histogram(input: Sharp) {
-  const { data, info } = await input
-    .clone()
-    .resize(256, 256, { fit: 'inside' })
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const bins = {
-    r: new Array<number>(64).fill(0),
-    g: new Array<number>(64).fill(0),
-    b: new Array<number>(64).fill(0),
-  };
-  const add = (arr: number[], value: number | undefined) => {
-    const bin = (value ?? 0) >> 2;
-    arr[bin] = (arr[bin] ?? 0) + 1;
-  };
-  for (let i = 0; i < data.length; i += info.channels) {
-    add(bins.r, data[i]);
-    add(bins.g, data[i + 1]);
-    add(bins.b, data[i + 2]);
-  }
-  const max = Math.max(...bins.r, ...bins.g, ...bins.b);
-  const norm = (a: number[]) => a.map((v) => Math.round((v / max) * 1000) / 1000);
-  return { r: norm(bins.r), g: norm(bins.g), b: norm(bins.b) };
 }
 
 function formatShutter(t?: number): string {
@@ -190,7 +164,6 @@ async function processGallery() {
         iso: typeof exif.ISO === 'number' ? exif.ISO : 0,
         ...(date ? { takenAt: date } : {}),
       },
-      histogram: await histogram(img),
     });
     console.log(`  ✓ ${id}`);
   }
@@ -224,6 +197,18 @@ async function processSiteImages() {
       outDir: join(PUBLIC, 'images'),
       widths: [640, 1280, 2048],
       crop: { left: 0, top: 0.12, width: 1, height: 0.62 },
+    },
+    {
+      key: 'polyphoto',
+      source: findSource(join(PHOTOS_SRC, 'site'), 'polyphoto'),
+      outDir: join(PUBLIC, 'images'),
+      widths: [640, 1280],
+    },
+    {
+      key: 'service-civique',
+      source: findSource(join(PHOTOS_SRC, 'site'), 'service-civique'),
+      outDir: join(PUBLIC, 'images'),
+      widths: [640, 1280],
     },
   ];
 
@@ -268,7 +253,7 @@ async function processSiteImages() {
   await makeIcons();
 }
 
-/** Image de partage 1200×630 à partir du portrait. */
+/** Image de partage 1200×630 : texte à gauche, portrait teinté en bleu à droite. */
 async function makeOgImage(portrait: string, isCutout: boolean) {
   const base = sharp(portrait).rotate();
   const m = await base.metadata();
@@ -288,27 +273,21 @@ async function makeOgImage(portrait: string, isCutout: boolean) {
       );
   const person = await cropped
     .resize({ height: 630, width: 520, fit: 'cover', position: 'top' })
-    .modulate({ brightness: 0.82, saturation: 0.85 })
+    .grayscale()
+    .tint('#2C5DA6')
     .png()
     .toBuffer();
-  const fade = Buffer.from(
-    `<svg width="520" height="630"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#0A0A0B" stop-opacity="1"/><stop offset=".35" stop-color="#0A0A0B" stop-opacity="0"/></linearGradient></defs><rect width="520" height="630" fill="url(#g)"/></svg>`,
-  );
   const text = Buffer.from(
     `<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
-      <defs><radialGradient id="h" cx="0.78" cy="0.45" r="0.6"><stop offset="0" stop-color="#E8A33D" stop-opacity=".35"/><stop offset="1" stop-color="#E8A33D" stop-opacity="0"/></radialGradient></defs>
-      <rect width="1200" height="630" fill="url(#h)"/>
-      <text x="64" y="120" font-family="Georgia, serif" font-style="italic" font-size="64" fill="#EDE8E0">Bonjour,</text>
-      <text x="60" y="330" font-family="Impact, 'Helvetica Neue', sans-serif" font-weight="900" font-size="150" fill="#EDE8E0">EDWIN</text>
-      <text x="60" y="480" font-family="Impact, 'Helvetica Neue', sans-serif" font-weight="900" font-size="150" fill="#EDE8E0">YANG</text>
-      <text x="64" y="560" font-family="Menlo, monospace" font-size="20" fill="#E8A33D">GÉNIE INFORMATIQUE · POLYTECHNIQUE MONTRÉAL</text>
+      <text x="64" y="280" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="84" fill="#161A22">Salut, je suis</text>
+      <text x="64" y="380" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="84" fill="#161A22">Edwin</text>
+      <text x="64" y="460" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#2C5DA6">Génie informatique, Polytechnique Montréal</text>
     </svg>`,
   );
-  await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#0A0A0B' } })
+  await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#FFFFFF' } })
     .composite([
-      { input: text, left: 0, top: 0 },
       { input: person, left: 680, top: 0 },
-      { input: fade, left: 680, top: 0 },
+      { input: text, left: 0, top: 0 },
     ])
     .jpeg({ quality: 84, mozjpeg: true })
     .toFile(join(PUBLIC, 'og.jpg'));
@@ -317,11 +296,11 @@ async function makeOgImage(portrait: string, isCutout: boolean) {
 
 async function makeIcons() {
   const svg = readFileSync(join(PUBLIC, 'favicon.svg'));
-  for (const size of [180, 192, 512]) {
-    const name = size === 180 ? 'apple-touch-icon.png' : `icon-${size}.png`;
-    await sharp(svg, { density: 384 }).resize(size, size).png().toFile(join(PUBLIC, name));
-  }
-  console.log('  ✓ icônes');
+  await sharp(svg, { density: 384 })
+    .resize(180, 180)
+    .png()
+    .toFile(join(PUBLIC, 'apple-touch-icon.png'));
+  console.log('  ✓ icône');
 }
 
 console.log('→ Images du site');

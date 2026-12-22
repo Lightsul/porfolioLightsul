@@ -1,5 +1,6 @@
 import '../styles/site.css';
 import { mountCopyEmail } from './copy-email';
+import { mountGalleryDialog } from './gallery-dialog';
 import { mountInk } from './ink';
 import { mountMagnetic } from './magnetic';
 import { mount as mountCar } from './demos/car';
@@ -48,3 +49,5 @@ document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((butto
   mountCopyEmail(button);
   mountMagnetic(button);
 });
+
+document.querySelectorAll<HTMLElement>('[data-gallery-page]').forEach(mountGalleryDialog);

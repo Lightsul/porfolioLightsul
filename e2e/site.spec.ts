@@ -98,3 +98,30 @@ test('la page Ce site renvoie vers SECURITY.md et le README', async ({ page }) =
   await expect(page.locator('main a[href$="#readme"]')).toHaveCount(1);
   expect(problems).toEqual([]);
 });
+
+test('galerie vide affiche le message', async ({ page }) => {
+  const problems = collectConsole(page);
+
+  await page.goto('/galerie/');
+
+  await expect(page.getByText('Les photos arrivent bientôt.')).toBeVisible();
+  await expect(page.locator('main img')).toHaveCount(0);
+  await expect(page.locator('dialog')).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test('un clic ouvre la photo en grand', async ({ page }) => {
+  await page.goto('/galerie/');
+
+  const thumbnail = page.locator('.photo-button').first();
+
+  // La galerie est vide tant que photos.generated.json l'est
+  test.skip((await thumbnail.count()) === 0, 'aucune photo dans la galerie');
+
+  await thumbnail.click();
+  await expect(page.locator('dialog')).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog')).toBeHidden();
+  await expect(thumbnail).toBeFocused();
+});

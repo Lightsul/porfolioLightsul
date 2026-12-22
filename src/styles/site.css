@@ -887,3 +887,79 @@ main h1 {
     scroll-behavior: auto !important;
   }
 }
+
+/* Galerie */
+
+.gallery-empty {
+  color: var(--soft);
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--panel);
+  cursor: zoom-in;
+}
+
+.photo-button img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Même style que les bandes de pellicule, mais en gris foncé : l'orange ne passe pas le contraste AA sur blanc */
+.photo-settings {
+  margin: 8px 0 0;
+  color: var(--soft);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.photo-dialog {
+  max-width: min(94vw, 1100px);
+  max-height: 94vh;
+  padding: 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.photo-dialog::backdrop {
+  background: rgb(22 26 34 / 80%);
+}
+
+.photo-dialog-image {
+  display: block;
+  max-width: 100%;
+  max-height: 72vh;
+  margin: 0 auto;
+}
+
+.photo-dialog-title {
+  margin: 12px 0 0;
+  font-weight: 700;
+}
+
+.photo-dialog .button {
+  margin-top: 12px;
+}
+
+@media (max-width: 700px) {
+  .photo-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px 12px;
+  }
+}
