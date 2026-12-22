@@ -23,4 +23,9 @@ export function mountMagnetic(button: HTMLElement): void {
       button.style.transform = '';
     }
   });
+
+  // Le pointeur quitte la page : on remet le bouton en place
+  document.documentElement.addEventListener('pointerleave', () => {
+    button.style.transform = '';
+  });
 }
