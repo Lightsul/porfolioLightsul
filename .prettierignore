@@ -1,0 +1,8 @@
+dist
+node_modules
+ressources
+photos-src
+portrait-src
+public
+src/content/*.generated.json
+package-lock.json

@@ -1,5 +1,0 @@
-blank_issues_enabled: false
-contact_links:
-  - name: Faille de sécurité
-    url: https://github.com/Lightsul/porfolioLightsul/security/advisories/new
-    about: Signalement privé, n'ouvre pas d'issue publique.

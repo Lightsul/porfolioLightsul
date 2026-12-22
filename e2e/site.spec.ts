@@ -1,216 +1,344 @@
-import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { fr } from '../src/content/fr';
+import { listPages } from '../src/render/routes';
 
-const ROUTES = ['/', '/projets/esteban', '/projets/hack4impact', '/projets/ce-site', '/page-inexistante'];
+const pages = listPages('http://localhost:4173').filter((entry) => entry.path !== '/404.html');
+const mobileWidth = 390;
+const minimumTouchSize = 44;
 
-function collectConsole(page: Page) {
+function findDemoPath(demo: string): string {
+  const project = fr.projects.find((candidate) => candidate.demo === demo);
+
+  return `/projets/${project?.slug}/`;
+}
+
+// Les démos ne se montent qu'une fois visibles : on s'y rend avant d'agir
+async function openDemo(page: Page, demo: string) {
+  await page.goto(findDemoPath(demo));
+
+  const stage = page.locator(`[data-demo="${demo}"]`);
+
+  await stage.scrollIntoViewIfNeeded();
+
+  return stage;
+}
+
+function collectConsole(page: Page): string[] {
   const problems: string[] = [];
-  page.on('console', (m: ConsoleMessage) => {
-    if (m.type() === 'error' || m.type() === 'warning') problems.push(`${m.type()}: ${m.text()}`);
+
+  page.on('console', (message) => {
+    if (message.type() === 'error' || message.type() === 'warning') {
+      problems.push(`${message.type()}: ${message.text()}`);
+    }
   });
-  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+  page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
+
   return problems;
 }
 
-/** Saute l'intro iris pour les tests qui ne la concernent pas. */
-async function skipIntro(page: Page) {
-  await page.addInitScript(() => {
-    try {
-      sessionStorage.setItem('intro-seen', '1');
-    } catch {
-      /* ignore */
-    }
-  });
-}
+test("l'accueil montre les sections dans l'ordre", async ({ page }) => {
+  const problems = collectConsole(page);
 
-test.describe('sécurité', () => {
+  await page.goto('/');
+
+  const titles = await page.locator('main h2').allTextContents();
+
+  expect(titles).toEqual([
+    'En ce moment',
+    'Hackathon CodeML 2026',
+    'Autres projets',
+    'Hors du code',
+    'On se parle ?',
+  ]);
+  expect(problems).toEqual([]);
+});
+
+test('le courriel est copié', async ({ page, context }) => {
+  const problems = collectConsole(page);
+
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+
+  const button = page.locator('#contact [data-copy-email]');
+
+  await button.scrollIntoViewIfNeeded();
+  await button.click();
+
+  await expect(button).toHaveText('Courriel copié ✓');
+
+  const copiedText = await page.evaluate(() => navigator.clipboard.readText());
+
+  expect(copiedText).toContain('@');
+  expect(problems).toEqual([]);
+});
+
+test('la page Projets liste tous les projets', async ({ page }) => {
+  const problems = collectConsole(page);
+
+  await page.goto('/projets/');
+
+  const projectLinks = page.locator('main a[href^="/projets/"]:not([href="/projets/ce-site/"])');
+
+  await expect(projectLinks).toHaveCount(fr.projects.length);
+  await expect(page.locator('main a[href="/projets/ce-site/"]')).toHaveCount(1);
+  await expect(page.locator('[data-demo]')).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test('chaque page de projet a sa démo et mène au suivant', async ({ page }) => {
+  const problems = collectConsole(page);
+  const slugs = fr.projects.map((project) => project.slug);
+
+  for (const [index, slug] of slugs.entries()) {
+    const nextSlug = slugs[(index + 1) % slugs.length];
+
+    await page.goto(`/projets/${slug}/`);
+
+    await expect(page.locator('[data-demo]')).toHaveCount(1);
+    await expect(page.locator('[data-next-project]')).toHaveAttribute(
+      'href',
+      `/projets/${nextSlug}/`,
+    );
+  }
+
+  expect(problems).toEqual([]);
+});
+
+test('la page Ce site renvoie vers SECURITY.md et le README', async ({ page }) => {
+  const problems = collectConsole(page);
+
+  await page.goto('/en/projets/ce-site/');
+
+  await expect(page.locator('main a[href$="/blob/main/SECURITY.md"]')).toHaveCount(1);
+  await expect(page.locator('main a[href$="#readme"]')).toHaveCount(1);
+  expect(problems).toEqual([]);
+});
+
+test('galerie vide affiche le message', async ({ page }) => {
+  const problems = collectConsole(page);
+
+  await page.goto('/galerie/');
+
+  // Ce test ne vaut que tant que photos.generated.json est vide
+  test.skip((await page.locator('.photo-button').count()) > 0, 'la galerie a des photos');
+
+  await expect(page.getByText('Les photos arrivent bientôt.')).toBeVisible();
+  await expect(page.locator('main img')).toHaveCount(0);
+  await expect(page.locator('dialog')).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test('un clic ouvre la photo en grand', async ({ page }) => {
+  await page.goto('/galerie/');
+
+  const thumbnail = page.locator('.photo-button').first();
+
+  // La galerie est vide tant que photos.generated.json l'est
+  test.skip((await thumbnail.count()) === 0, 'aucune photo dans la galerie');
+
+  await thumbnail.click();
+  await expect(page.locator('dialog')).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog')).toBeHidden();
+  await expect(thumbnail).toBeFocused();
+});
+
+test("le parcours suit l'ordre du contenu", async ({ page }) => {
+  const problems = collectConsole(page);
+
+  await page.goto('/parcours/');
+
+  const expected = fr.timeline.map((entry) => entry.organization);
+
+  await expect(page.locator('ol.timeline .timeline-organization')).toHaveText(expected);
+  expect(problems).toEqual([]);
+});
+
+test.describe('sécurité et accessibilité', () => {
   test('headers de production servis', async ({ request }) => {
-    const res = await request.get('/');
-    const h = res.headers();
-    expect(h['content-security-policy']).toContain("script-src 'self'");
-    expect(h['content-security-policy']).not.toMatch(/unsafe-(inline|eval)/);
-    expect(h['x-frame-options']).toBe('DENY');
-    expect(h['x-content-type-options']).toBe('nosniff');
-    expect(h['strict-transport-security']).toContain('max-age=63072000');
-    expect(h['cross-origin-opener-policy']).toBe('same-origin');
+    const response = await request.get('/');
+    const headers = response.headers();
+
+    expect(headers['content-security-policy']).toContain("script-src 'self'");
+    expect(headers['content-security-policy']).not.toMatch(/unsafe-(inline|eval)/);
+    expect(headers['x-frame-options']).toBe('DENY');
+    expect(headers['x-content-type-options']).toBe('nosniff');
+    expect(headers['strict-transport-security']).toContain('max-age=63072000');
+    expect(headers['cross-origin-opener-policy']).toBe('same-origin');
   });
 
-  for (const route of ROUTES) {
-    test(`aucune erreur console ni violation CSP sur ${route}`, async ({ page }) => {
+  for (const entry of pages) {
+    test(`aucune erreur console ni violation CSP sur ${entry.path}`, async ({ page }) => {
       const problems = collectConsole(page);
-      await page.goto(route);
-      await page.waitForTimeout(2200); // laisse l'intro et les animations se jouer
+
+      await page.goto(entry.path);
       await page.mouse.wheel(0, 4000);
       await page.waitForTimeout(600);
+
       expect(problems).toEqual([]);
+    });
+
+    test(`aucune violation d'accessibilité grave sur ${entry.path}`, async ({ page }) => {
+      await page.goto(entry.path);
+      await page.mouse.wheel(0, 4000);
+      await page.waitForTimeout(600);
+
+      const results = await new AxeBuilder({ page }).analyze();
+      const serious = results.violations.filter(
+        (violation) => violation.impact === 'serious' || violation.impact === 'critical',
+      );
+
+      const summary = serious.map((violation) => {
+        const targets = violation.nodes.map((node) => node.target.join(' '));
+
+        return `${violation.id}: ${targets.join(', ')}`;
+      });
+
+      expect(summary).toEqual([]);
     });
   }
 
-  test('aucune requête vers un tiers, aucun cookie, stockage limité', async ({ page, baseURL }) => {
-    const origins = new Set<string>();
-    page.on('request', (r) => {
-      const u = new URL(r.url());
-      if (u.protocol.startsWith('http')) origins.add(u.origin);
-    });
-    await page.goto('/');
-    await page.waitForTimeout(2000);
-    expect([...origins]).toEqual([new URL(baseURL ?? '').origin]);
-    expect(await page.evaluate(() => document.cookie)).toBe('');
-    expect(await page.evaluate(() => Object.keys(sessionStorage))).toEqual(['intro-seen']);
-    expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
-  });
+  test('une adresse inconnue renvoie 404', async ({ request }) => {
+    const response = await request.get('/page-inexistante/');
 
-  test('liens externes avec rel="noopener noreferrer"', async ({ page }) => {
-    await skipIntro(page);
-    await page.goto('/');
-    const rels = await page.locator('a[target="_blank"]').evaluateAll((as) => as.map((a) => a.getAttribute('rel')));
-    expect(rels.length).toBeGreaterThan(0);
-    for (const rel of rels) expect(rel).toBe('noopener noreferrer');
-  });
-
-  test("le courriel n'est pas dans le DOM avant le clic", async ({ page }) => {
-    await skipIntro(page);
-    await page.goto('/');
-    expect(await page.content()).not.toMatch(/[a-z0-9.]+@gmail\.com/i);
+    expect(response.status()).toBe(404);
   });
 });
 
-test.describe('parcours', () => {
-  test('un seul h1, sections et navigation', async ({ page, isMobile }) => {
-    await skipIntro(page);
-    await page.goto('/');
-    await expect(page.locator('h1')).toHaveCount(1);
-    for (const id of ['projets', 'parcours', 'photo', 'contact']) await expect(page.locator(`#${id}`)).toBeAttached();
-    if (!isMobile) {
-      await page.getByRole('navigation').getByRole('link', { name: /Parcours|Experience/ }).click();
-      await expect(page.locator('#parcours')).toBeInViewport({ ratio: 0.1 });
-    }
-  });
+test.describe('petit écran', () => {
+  test.use({ viewport: { width: mobileWidth, height: 800 } });
 
-  test('bascule FR / EN et attribut lang', async ({ page }) => {
-    await skipIntro(page);
-    await page.goto('/');
-    const start = await page.evaluate(() => document.documentElement.lang);
-    await page.getByRole('button', { name: /Switch to English|Passer en français/ }).click();
-    const after = await page.evaluate(() => document.documentElement.lang);
-    expect(after).not.toBe(start);
-  });
-
-  test('étude de cas et 404', async ({ page }) => {
-    await skipIntro(page);
-    await page.goto('/projets/hack4impact');
-    await expect(page.locator('h1')).toContainText('Hack4Impact');
-    await page.goto('/projets/nimporte-quoi');
-    await expect(page.locator('h1')).toContainText(/Hors champ|Out of frame/);
-  });
-
-  test('onglet ouvert avant un déploiement : les études de cas marchent encore', async ({ page }) => {
-    await skipIntro(page);
-    await page.goto('/');
-    // Après un déploiement, les anciens fichiers hachés n'existent plus.
-    await page.route('**/assets/*.js', (r) => r.fulfill({ status: 404 }));
-    await page.locator('a[href="/projets/esteban"]').first().click();
-    await expect(page.locator('h1')).toContainText('Esteban');
-  });
-
-  test("le logo ramène en haut de l'accueil", async ({ page }) => {
-    await skipIntro(page);
-    await page.goto('/projets/hack4impact');
-    await expect(page.locator('h1')).toBeVisible();
-    await page.evaluate(() => window.scrollTo(0, 1500));
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
-    await page.locator('header a[href="/"]').click();
-    await expect(page.locator('#hero-title')).toBeAttached();
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-  });
-
-  test('une ancre mal formée ne casse pas la page', async ({ page }) => {
-    const problems = collectConsole(page);
-    await skipIntro(page);
-    await page.goto('/#%');
-    await page.waitForTimeout(300); // le défilement vers l'ancre part après 60 ms
-    await expect(page.locator('h1')).toBeVisible();
-    expect(problems).toEqual([]);
-  });
-
-  test('titres de page : étude de cas (avec ou sans barre finale) et 404', async ({ page }) => {
-    await skipIntro(page);
-    for (const path of ['/projets/hack4impact', '/projets/hack4impact/']) {
+  for (const path of ['/', '/projets/nova/', '/galerie/']) {
+    test(`aucun débordement horizontal à 390 px sur ${path}`, async ({ page }) => {
       await page.goto(path);
-      await expect(page).toHaveTitle(/Hack4Impact/);
-    }
-    for (const path of ['/page-inexistante', '/projets/robot-inf1900']) {
-      await page.goto(path);
-      await expect(page).toHaveTitle(/Hors champ|Out of frame/);
-    }
-  });
 
-  test.describe('en anglais', () => {
-    test.use({ locale: 'en-CA' });
-    test("libellés d'accessibilité traduits", async ({ page }) => {
-      await skipIntro(page);
-      await page.goto('/');
-      await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeAttached();
-      await expect(page.getByRole('group', { name: 'Filters' })).toBeAttached();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+
+      expect(overflow).toBeLessThanOrEqual(0);
     });
-  });
+  }
 
-  test('lightbox au clavier', async ({ page }) => {
-    await skipIntro(page);
-    await page.goto('/');
-    const first = page.locator('[data-photo]').first();
-    await first.scrollIntoViewIfNeeded();
-    await first.click();
-    const dialog = page.locator('dialog[open]');
-    await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText('01 /');
-    await page.keyboard.press('ArrowRight');
-    await expect(dialog).toContainText('02 /');
-    await page.keyboard.press('Escape');
-    await expect(page.locator('dialog[open]')).toHaveCount(0);
-  });
+  for (const path of ['/parcours/', '/en/parcours/']) {
+    test(`à 390 px, le lien de la page courante est visible sur ${path}`, async ({ page }) => {
+      await page.goto(path);
 
-  test('« retour » avec la lightbox ouverte : la page défile encore', async ({ page }) => {
-    await skipIntro(page);
-    await page.goto('/projets/esteban');
-    await page.locator('article a[href="/#projets"]').click();
-    const first = page.locator('[data-photo]').first();
-    await first.scrollIntoViewIfNeeded();
-    await first.click();
-    await expect(page.locator('dialog[open]')).toBeVisible();
-    await page.goBack();
-    await expect(page.locator('h1')).toContainText('Esteban');
-    await expect(page.locator('html')).not.toHaveClass(/lenis-stopped/);
-    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('');
-  });
+      const box = await page.locator('.site-nav a[aria-current="page"]').boundingBox();
 
-  test("le panneau d'infos de la lightbox défile sur petit écran", async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 700 });
-    await skipIntro(page);
-    await page.goto('/');
-    const first = page.locator('[data-photo]').first();
-    await first.scrollIntoViewIfNeeded();
-    await first.click();
-    const panel = page.locator('dialog[open] aside');
-    await panel.hover();
-    await page.mouse.wheel(0, 200);
-    await expect.poll(() => panel.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-  });
+      if (!box) {
+        throw new Error('Lien de la page courante introuvable');
+      }
 
-  test('pas de défilement horizontal', async ({ page }) => {
-    await skipIntro(page);
-    await page.goto('/');
-    await page.waitForTimeout(800);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(mobileWidth);
+      expect(box.height).toBeGreaterThanOrEqual(minimumTouchSize);
+
+      const languageBox = await page.locator('.site-header .language-link').boundingBox();
+
+      expect(languageBox?.height).toBeGreaterThanOrEqual(minimumTouchSize);
+    });
+  }
+});
+
+test('le lien de langue mène à la page jumelle', async ({ page }) => {
+  await page.goto('/projets/nova/');
+  await page.locator('.site-header .language-link').click();
+  await expect(page).toHaveURL('/en/projets/nova/');
+
+  await page.locator('.site-header .language-link').click();
+  await expect(page).toHaveURL('/projets/nova/');
 });
 
 test.describe('mouvement réduit', () => {
   test.use({ reducedMotion: 'reduce' });
 
-  test("pas d'intro iris et accroche visible", async ({ page }) => {
+  test('la démo NOVA répond tout de suite', async ({ page }) => {
+    const stage = await openDemo(page, 'nova');
+    const firstAnswer = fr.ui.demos.nova.questions[0]?.answer ?? '';
+
+    await stage.locator('.questions button').first().click();
+
+    const answer = stage.locator('.answers > div:not([hidden])');
+
+    await expect(answer.locator('.answer-text')).toHaveText(firstAnswer);
+    await expect(answer.locator('blockquote')).toBeVisible();
+    await expect(answer.locator('.verified')).toBeVisible();
+  });
+
+  test("l'encre rouge du portrait est en place", async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('button', { name: /^(Passer|Skip) →$/ })).toHaveCount(0);
-    await expect(page.locator('#photo-title')).toBeAttached();
+
+    await expect(page.locator('[data-ink]')).toHaveClass(/is-registered/);
+
+    const transform = await page
+      .locator('[data-ink] .plate.red')
+      .evaluate((plate) => getComputedStyle(plate).transform);
+
+    expect(transform).toBe('none');
+  });
+});
+
+test.describe('démos', () => {
+  test('la voiture suit le curseur', async ({ page }) => {
+    const stage = await openDemo(page, 'car');
+
+    await stage.locator('input').fill('110');
+
+    await expect(stage.locator('[data-range]')).toHaveText('220');
+  });
+
+  test('le reçu revient à la première étape après 4 clics', async ({ page }) => {
+    const stage = await openDemo(page, 'receipt');
+    const button = stage.locator('[data-next]');
+    const firstLabel = await button.textContent();
+
+    for (let click = 0; click < 4; click += 1) {
+      await button.click();
+    }
+
+    await expect(button).toHaveText(firstLabel ?? '');
+    await expect(stage.locator('li.is-done')).toHaveCount(1);
+  });
+
+  test('le deuxième bouton des loyers affiche 2,3', async ({ page }) => {
+    const stage = await openDemo(page, 'rents');
+
+    await stage.locator('.toggle button').nth(1).click();
+
+    await expect(stage.locator('output')).toHaveText('2,3');
+  });
+
+  test('un clic sur le kiosque retire une unité au stock', async ({ page }) => {
+    const stage = await openDemo(page, 'kiosk');
+    const snack = stage.locator('.snacks button').first();
+    const counter = snack.locator('b');
+    const before = Number(await counter.textContent());
+
+    await snack.click();
+
+    await expect(counter).toHaveText(String(before - 1));
+  });
+
+  test('tracer une ligne fait bouger le robot', async ({ page }) => {
+    const stage = await openDemo(page, 'robot');
+    const area = stage.locator('svg.drawing-area');
+    const robot = stage.locator('.robot');
+    const box = await area.boundingBox();
+    const before = await robot.getAttribute('transform');
+
+    if (!box) {
+      throw new Error('Zone de dessin introuvable');
+    }
+
+    await page.mouse.move(box.x + 40, box.y + 40);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 120, box.y + 100, { steps: 5 });
+    await page.mouse.move(box.x + 200, box.y + 60, { steps: 5 });
+    await page.mouse.up();
+
+    await expect.poll(() => robot.getAttribute('transform')).not.toBe(before);
   });
 });

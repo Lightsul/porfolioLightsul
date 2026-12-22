@@ -1,16 +1,11 @@
+import imagesData from './images.generated.json' with { type: 'json' };
+import photosData from './photos.generated.json' with { type: 'json' };
+import { en } from './en';
+import { fr } from './fr';
 import type { Locale, Photo, SiteContent, SiteImage } from './types';
-import * as fr from './fr';
-import * as en from './en';
-import photosJson from './photos.generated.json';
-import imagesJson from './images.generated.json';
 
-export const content: Record<Locale, SiteContent> = {
-  fr: { copy: fr.site, projects: fr.projects, experience: fr.experience, skills: fr.skills, siteCaseStudy: fr.caseSite },
-  en: { copy: en.site, projects: en.projects, experience: en.experience, skills: en.skills, siteCaseStudy: en.caseSite },
-};
+export const content: Record<Locale, SiteContent> = { fr, en };
 
-/** Photos générées par `npm run photos`. Vide tant que photos-src/ n'est pas fourni → placeholders. */
-export const photos = photosJson as readonly Photo[];
+export const siteImages: Record<string, SiteImage> = imagesData;
 
-/** Images du site générées par `npm run photos` (portrait, images de projets). */
-export const siteImages = imagesJson as Readonly<Record<string, SiteImage>>;
+export const photos: Photo[] = photosData;
