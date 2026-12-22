@@ -161,7 +161,7 @@ main h1 {
   gap: 12px;
 }
 
-.stage .button {
+.button {
   padding: 13px 22px;
   border: 0;
   border-radius: 8px;
@@ -312,7 +312,7 @@ main h1 {
   font-size: 15px;
 }
 
-.stage button {
+.stage button:not(.button) {
   font: inherit;
   font-weight: 600;
   color: inherit;
@@ -337,14 +337,6 @@ main h1 {
   width: 100%;
   height: 30px;
   accent-color: var(--accent);
-}
-
-.stage .button {
-  padding: 13px 22px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--accent);
-  color: #ffffff;
 }
 
 /* Voiture solaire */
@@ -494,7 +486,7 @@ main h1 {
   gap: 10px;
 }
 
-.snacks button {
+.stage .snacks button {
   padding: 22px 12px;
   border: 0;
   border-radius: 10px;
@@ -504,7 +496,7 @@ main h1 {
   transition: transform 0.15s;
 }
 
-.snacks button:active {
+.stage .snacks button:active {
   transform: scale(0.94);
 }
 
