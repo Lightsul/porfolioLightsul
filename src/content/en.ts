@@ -16,7 +16,7 @@ export const en: SiteContent = {
       contact: 'Contact',
       skip: 'Skip to content',
       otherLanguage: 'Français',
-      otherLanguageName: 'Voir le site en français',
+      otherLanguageName: 'Français, voir le site en français',
     },
     hero: {
       greeting: ['Hi,', 'I’m', 'Edwin'],
