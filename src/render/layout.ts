@@ -14,6 +14,8 @@ export interface PageShell {
   title: string;
   description: string;
   nav: NavKey;
+  // Faux pour la 404 : servie à des adresses quelconques, elle n'a ni canonique ni langues
+  indexable: boolean;
   body: SafeHtml;
 }
 
@@ -27,10 +29,19 @@ export function localePath(locale: Locale, path: string): string {
   return path;
 }
 
-function renderHead(shell: PageShell, assets: Assets, siteUrl: string): SafeHtml {
+function renderPageLinks(shell: PageShell, siteUrl: string): SafeHtml {
   const currentUrl = siteUrl + shell.path;
   const frenchUrl = siteUrl + (shell.locale === 'fr' ? shell.path : shell.alternatePath);
   const englishUrl = siteUrl + (shell.locale === 'en' ? shell.path : shell.alternatePath);
+
+  return html`<link rel="canonical" href="${currentUrl}" />
+    <link rel="alternate" hreflang="fr" href="${frenchUrl}" />
+    <link rel="alternate" hreflang="en" href="${englishUrl}" />
+    <meta property="og:url" content="${currentUrl}" />`;
+}
+
+function renderHead(shell: PageShell, assets: Assets, siteUrl: string): SafeHtml {
+  const pageLinks = shell.indexable ? renderPageLinks(shell, siteUrl) : '';
   const styleLinks = assets.styles.map((href) => html`<link rel="stylesheet" href="${href}" />`);
   const scriptTags = assets.scripts.map(
     (src) => html`<script type="module" src="${src}"></script>`,
@@ -41,13 +52,10 @@ function renderHead(shell: PageShell, assets: Assets, siteUrl: string): SafeHtml
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${shell.title}</title>
     <meta name="description" content="${shell.description}" />
-    <link rel="canonical" href="${currentUrl}" />
-    <link rel="alternate" hreflang="fr" href="${frenchUrl}" />
-    <link rel="alternate" hreflang="en" href="${englishUrl}" />
+    ${pageLinks}
     <meta property="og:title" content="${shell.title}" />
     <meta property="og:description" content="${shell.description}" />
     <meta property="og:image" content="${siteUrl}/og.jpg" />
-    <meta property="og:url" content="${currentUrl}" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#FFFFFF" />

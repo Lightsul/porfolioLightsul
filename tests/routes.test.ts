@@ -70,4 +70,16 @@ describe('rendu', () => {
     expect(page).toContain(`<link rel="alternate" hreflang="fr" href="${siteUrl}/" />`);
     expect(page).toContain(`<link rel="alternate" hreflang="en" href="${siteUrl}/en/" />`);
   });
+
+  it('la 404 ne déclare ni canonique ni langues', () => {
+    const notFound = findPage('/404.html').render(assets);
+    const home = findPage('/').render(assets);
+
+    expect(notFound).not.toContain('rel="canonical"');
+    expect(notFound).not.toContain('og:url');
+    expect(notFound).not.toContain('rel="alternate"');
+    expect(home).toContain('rel="canonical"');
+    expect(home).toContain('og:url');
+    expect(home).toContain('rel="alternate"');
+  });
 });

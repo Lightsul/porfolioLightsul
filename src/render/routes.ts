@@ -45,6 +45,7 @@ function createSimplePage(
         title: nav === 'home' ? title : `${title} | Edwin Yang`,
         description: meta.description,
         nav,
+        indexable: true,
         body: html`<h1>${title}</h1>`,
       };
 
@@ -70,6 +71,7 @@ function createNotFoundPage(siteUrl: string): PageEntry {
         title: `${ui.notFound.title} | Edwin Yang`,
         description: ui.notFound.body,
         nav: null,
+        indexable: false,
         body: renderNotFoundBody(),
       };
 
