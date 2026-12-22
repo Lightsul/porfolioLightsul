@@ -1,10 +1,12 @@
 import { content } from '../content';
-import type { DemoId, Locale } from '../content/types';
-import { renderDemo } from './demos';
+import type { Locale } from '../content/types';
 import { html, type SafeHtml } from './html';
 import { localePath, renderLayout, type NavKey } from './layout';
 import { renderHome } from './pages/home';
 import { renderNotFoundBody } from './pages/not-found';
+import { renderProject } from './pages/project';
+import { renderProjects } from './pages/projects';
+import { renderSiteCase } from './pages/site-case';
 
 export interface Assets {
   scripts: string[];
@@ -21,38 +23,13 @@ export interface PageEntry {
 
 const locales: Locale[] = ['fr', 'en'];
 
-// Provisoire : les sept démos à la suite, la vraie page des projets arrive à la tâche 8
-function renderAllDemos(locale: Locale): SafeHtml {
-  const { demos } = content[locale].ui;
-  const ids: DemoId[] = ['car', 'receipt', 'nova', 'rents', 'robot', 'kiosk', 'hand'];
-
-  return html`${ids.map((id) => renderDemo(id, demos))}`;
-}
-
-function renderSimpleBody(
-  locale: Locale,
-  frenchPath: string,
-  title: string,
-  nav: NavKey,
-): SafeHtml {
-  if (nav === 'home') {
-    return renderHome(locale);
-  }
-
-  if (frenchPath === '/projets/') {
-    return html`<h1>${title}</h1>
-      <div class="demos-preview">${renderAllDemos(locale)}</div>`;
-  }
-
-  return html`<h1>${title}</h1>`;
-}
-
 // Pour l'instant ces pages n'ont qu'un titre, les vraies arrivent plus tard
 function createSimplePage(
   locale: Locale,
   frenchPath: string,
   title: string,
   nav: NavKey,
+  body: SafeHtml,
   siteUrl: string,
 ): PageEntry {
   const path = localePath(locale, frenchPath);
@@ -74,7 +51,7 @@ function createSimplePage(
         description: meta.description,
         nav,
         indexable: true,
-        body: renderSimpleBody(locale, frenchPath, title, nav),
+        body,
       };
 
       return renderLayout(shell, assets, siteUrl);
@@ -108,23 +85,56 @@ function createNotFoundPage(siteUrl: string): PageEntry {
   };
 }
 
+function renderTitleOnly(title: string): SafeHtml {
+  return html`<h1>${title}</h1>`;
+}
+
 function createPagesForLocale(locale: Locale, siteUrl: string): PageEntry[] {
   const { ui, projects } = content[locale];
   const pages = [
-    createSimplePage(locale, '/', ui.meta.title, 'home', siteUrl),
-    createSimplePage(locale, '/projets/', ui.projectsPage.title, 'projects', siteUrl),
+    createSimplePage(locale, '/', ui.meta.title, 'home', renderHome(locale), siteUrl),
+    createSimplePage(
+      locale,
+      '/projets/',
+      ui.projectsPage.title,
+      'projects',
+      renderProjects(locale),
+      siteUrl,
+    ),
   ];
 
   for (const project of projects) {
-    pages.push(
-      createSimplePage(locale, `/projets/${project.slug}/`, project.title, 'projects', siteUrl),
-    );
+    const body = renderProject(locale, project.slug);
+    const path = `/projets/${project.slug}/`;
+
+    pages.push(createSimplePage(locale, path, project.title, 'projects', body, siteUrl));
   }
 
   pages.push(
-    createSimplePage(locale, '/projets/ce-site/', ui.siteCase.title, 'projects', siteUrl),
-    createSimplePage(locale, '/galerie/', ui.gallery.title, 'gallery', siteUrl),
-    createSimplePage(locale, '/parcours/', ui.timeline.title, 'timeline', siteUrl),
+    createSimplePage(
+      locale,
+      '/projets/ce-site/',
+      ui.siteCase.title,
+      'projects',
+      renderSiteCase(locale),
+      siteUrl,
+    ),
+    createSimplePage(
+      locale,
+      '/galerie/',
+      ui.gallery.title,
+      'gallery',
+      renderTitleOnly(ui.gallery.title),
+      siteUrl,
+    ),
+    createSimplePage(
+      locale,
+      '/parcours/',
+      ui.timeline.title,
+      'timeline',
+      renderTitleOnly(ui.timeline.title),
+      siteUrl,
+    ),
   );
 
   return pages;
