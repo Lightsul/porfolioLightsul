@@ -2,8 +2,15 @@
 // pour pouvoir être testée dans un dépôt temporaire.
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { GALLERY_PATHS, onlyGalleryFiles } from './gallery';
+import { GALLERY_PATHS, onlyGalleryFiles, type MetaEntry } from './gallery';
 
+interface GeneratedPhoto {
+  id: string;
+  title: { fr: string; en: string };
+  alt: { fr: string; en: string };
+}
+
+const generatedGalleryPath = 'src/content/photos.generated.json';
 const runFile = promisify(execFile);
 
 async function git(repoFolder: string, args: string[]): Promise<string> {
@@ -33,7 +40,30 @@ export async function checkCanPublish(repoFolder: string): Promise<string | null
     return 'main a des commits non poussés hors de la galerie : pousse-les ou range-les avant de publier.';
   }
 
+  // Les tests tournent sur les fichiers du disque : ils doivent être ceux qui partent sur GitHub
+  if (await hasChangesOutsideGallery(repoFolder)) {
+    return 'main a des changements non commités hors de la galerie : commite-les ou range-les avant de publier.';
+  }
+
   return null;
+}
+
+async function hasChangesOutsideGallery(repoFolder: string): Promise<boolean> {
+  const excludedPaths = GALLERY_PATHS.map((path) => `:!${path}`);
+  const output = await git(repoFolder, ['status', '--porcelain', '--', '.', ...excludedPaths]);
+
+  return output.trim() !== '';
+}
+
+export function galleryFromJson(text: string): MetaEntry[] {
+  const photos = JSON.parse(text) as GeneratedPhoto[];
+
+  return photos.map((photo) => ({ file: photo.id, title: photo.title, alt: photo.alt }));
+}
+
+// La galerie déjà sur GitHub : Aperçu a peut-être déjà réécrit le fichier du disque
+export async function readPublishedGallery(repoFolder: string): Promise<MetaEntry[]> {
+  return galleryFromJson(await git(repoFolder, ['show', `HEAD:${generatedGalleryPath}`]));
 }
 
 export async function updateFromGitHub(repoFolder: string): Promise<string | null> {

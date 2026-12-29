@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import sharp, { type Sharp } from 'sharp';
 import exifr from 'exifr';
 import { photoIdFromFile } from './photo-id';
+import { hasFreshVariants } from './variants';
 
 const rootFolder = new URL('..', import.meta.url).pathname;
 const photosFolder = join(rootFolder, 'photos-src');
@@ -164,19 +165,6 @@ function removeStaleVariants(outputFolder: string, keptIds: string[]): void {
   }
 }
 
-function hasAllVariants(outputFolder: string, id: string, widths: number[]): boolean {
-  for (const width of widths) {
-    const avif = join(outputFolder, `${id}-${width}.avif`);
-    const webp = join(outputFolder, `${id}-${width}.webp`);
-
-    if (!existsSync(avif) || !existsSync(webp)) {
-      return false;
-    }
-  }
-
-  return true;
-}
-
 async function processGallery(): Promise<void> {
   const metaPath = join(photosFolder, 'meta.json');
 
@@ -207,7 +195,7 @@ async function processGallery(): Promise<void> {
     const id = photoIdFromFile(entry.file);
     const sizes = galleryWidths.filter((width) => width <= size.width);
 
-    if (hasAllVariants(outputFolder, id, sizes)) {
+    if (hasFreshVariants(file, outputFolder, id, sizes)) {
       console.log(`  = ${id}`);
     } else {
       await writeVariants(image, outputFolder, id, galleryWidths, size.width);

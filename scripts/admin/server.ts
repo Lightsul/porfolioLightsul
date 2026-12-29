@@ -22,17 +22,13 @@ import {
 import {
   checkCanPublish,
   commitGallery,
+  galleryFromJson,
   hasUnpushedCommits,
   pushToGitHub,
+  readPublishedGallery,
   updateFromGitHub,
 } from './publish';
 import { hasValidToken, isAllowedHost } from './security';
-
-interface GeneratedPhoto {
-  id: string;
-  title: { fr: string; en: string };
-  alt: { fr: string; en: string };
-}
 
 interface PublishCheck {
   command: string;
@@ -312,14 +308,6 @@ async function saveMeta(request: IncomingMessage, response: ServerResponse): Pro
   sendJson(response, 200, { ok: true });
 }
 
-// Le message de commit décrit ce qui part sur le site : on compare la galerie générée,
-// pas meta.json, qui a peut-être déjà été enregistré avant de cliquer Publier
-function readGeneratedGallery(): MetaEntry[] {
-  const photos = JSON.parse(readFileSync(generatedGalleryPath, 'utf8')) as GeneratedPhoto[];
-
-  return photos.map((photo) => ({ file: photo.id, title: photo.title, alt: photo.alt }));
-}
-
 // Renvoie null si la commande réussit, sinon la fin de ce qu'elle a affiché
 async function runCheck(check: PublishCheck): Promise<string | null> {
   try {
@@ -385,8 +373,6 @@ async function publishGallery(): Promise<PublishResult> {
     return publishFailure(updateError);
   }
 
-  const galleryBefore = readGeneratedGallery();
-
   for (const check of publishChecks) {
     const output = await runCheck(check);
 
@@ -395,11 +381,16 @@ async function publishGallery(): Promise<PublishResult> {
     }
   }
 
-  const message = commitMessage(describeChanges(galleryBefore, readGeneratedGallery()));
+  // On compare avec la galerie commitée, et on commite même si seules les images ont changé
+  const galleryBefore = await readPublishedGallery(rootFolder);
+  const galleryAfter = galleryFromJson(readFileSync(generatedGalleryPath, 'utf8'));
+  const message = commitMessage(describeChanges(galleryBefore, galleryAfter));
+  const hasCommitted = await commitGallery(
+    rootFolder,
+    message ?? 'feat: galerie, images mises à jour',
+  );
 
-  if (message) {
-    await commitGallery(rootFolder, message);
-  } else if (!(await hasUnpushedCommits(rootFolder))) {
+  if (!hasCommitted && !(await hasUnpushedCommits(rootFolder))) {
     return { ok: true, message: 'Rien à publier.' };
   }
 

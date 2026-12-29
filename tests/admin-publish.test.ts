@@ -8,6 +8,7 @@ import {
   commitGallery,
   hasUnpushedCommits,
   pushToGitHub,
+  readPublishedGallery,
   updateFromGitHub,
 } from '../scripts/admin/publish';
 
@@ -85,6 +86,28 @@ describe('outil admin : publier', () => {
 
   it('accepte un main propre', async () => {
     expect(await checkCanPublish(work)).toBeNull();
+  });
+
+  it('refuse des changements non commités hors galerie', async () => {
+    writeFile(work, 'src/render/layout.ts', 'travail pas fini');
+
+    expect(await checkCanPublish(work)).toMatch(/non commités/);
+  });
+
+  it('accepte une galerie traitée mais pas encore commitée', async () => {
+    writeFile(work, 'public/photos/d-640.webp', 'image');
+    writeFile(work, 'src/content/photos.generated.json', '[{"id":"d"}]');
+
+    expect(await checkCanPublish(work)).toBeNull();
+  });
+
+  it('lit la galerie commitée, pas celle du disque', async () => {
+    const photo = { id: 'd', title: { fr: 'T', en: 'T' }, alt: { fr: 'A', en: 'A' } };
+
+    // Aperçu a déjà réécrit le fichier : la comparaison doit partir de la version commitée
+    writeFile(work, 'src/content/photos.generated.json', JSON.stringify([photo]));
+
+    expect(await readPublishedGallery(work)).toEqual([]);
   });
 
   it('ne commite que la galerie', async () => {
