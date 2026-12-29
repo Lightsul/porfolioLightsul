@@ -1,7 +1,4 @@
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { rmSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   checkCanPublish,
@@ -11,63 +8,27 @@ import {
   readPublishedGallery,
   updateFromGitHub,
 } from '../scripts/admin/publish';
+import {
+  commitAll,
+  createTestRepos,
+  git,
+  pushCommitFromOtherClone,
+  writeFile,
+  type TestRepos,
+} from './git-test-repo';
 
-let tempFolder: string;
+let repos: TestRepos;
 let remote: string;
 let work: string;
 
-function git(folder: string, ...args: string[]): string {
-  // stderr est gardé dans l'erreur au lieu d'être affiché (avertissements de git clone)
-  return execFileSync('git', args, { cwd: folder, encoding: 'utf8', stdio: 'pipe' });
-}
-
-function writeFile(folder: string, path: string, text: string): void {
-  const fullPath = join(folder, path);
-
-  mkdirSync(dirname(fullPath), { recursive: true });
-  writeFileSync(fullPath, text);
-}
-
-function commitAll(folder: string, message: string): void {
-  git(folder, 'add', '-A');
-  git(folder, 'commit', '-q', '-m', message);
-}
-
-function makeClone(folder: string): void {
-  git(tempFolder, 'clone', '-q', remote, folder);
-  git(folder, 'config', 'user.name', 'Test');
-  git(folder, 'config', 'user.email', 'test@example.com');
-  git(folder, 'config', 'commit.gpgsign', 'false');
-}
-
-function pushCommitFromOtherClone(path: string): void {
-  const other = join(tempFolder, 'autre');
-
-  makeClone(other);
-  writeFile(other, path, 'mise à jour');
-  commitAll(other, 'docs: mise à jour');
-  git(other, 'push', '-q', 'origin', 'main');
-}
-
-// Un dépôt nu joue le rôle de GitHub, et work celui du dossier du Mac
 beforeEach(() => {
-  tempFolder = mkdtempSync(join(tmpdir(), 'admin-publier-'));
-  remote = join(tempFolder, 'remote.git');
-  work = join(tempFolder, 'work');
-
-  git(tempFolder, 'init', '-q', '--bare', remote);
-  git(remote, 'symbolic-ref', 'HEAD', 'refs/heads/main');
-  makeClone(work);
-  git(work, 'symbolic-ref', 'HEAD', 'refs/heads/main');
-  writeFile(work, 'README.md', 'portfolio');
-  writeFile(work, 'public/photos/ancienne-640.webp', 'image');
-  writeFile(work, 'src/content/photos.generated.json', '[]');
-  commitAll(work, 'premier commit');
-  git(work, 'push', '-q', '-u', 'origin', 'main');
+  repos = createTestRepos();
+  remote = repos.remote;
+  work = repos.work;
 });
 
 afterEach(() => {
-  rmSync(tempFolder, { recursive: true, force: true });
+  rmSync(repos.tempFolder, { recursive: true, force: true });
 });
 
 describe('outil admin : publier', () => {
@@ -137,7 +98,7 @@ describe('outil admin : publier', () => {
   });
 
   it('récupère les commits de GitHub puis pousse', async () => {
-    pushCommitFromOtherClone('README.md');
+    pushCommitFromOtherClone(repos, 'README.md');
 
     expect(await updateFromGitHub(work)).toBeNull();
 
