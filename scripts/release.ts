@@ -36,7 +36,11 @@ export async function checkCanRelease(repoFolder: string): Promise<string | null
     return 'Il y a des changements non commités : commite-les ou range-les avant de créer une version.';
   }
 
-  await git(repoFolder, ['fetch', '--tags', 'origin']);
+  try {
+    await git(repoFolder, ['fetch', '--tags', 'origin']);
+  } catch {
+    return 'Impossible de joindre GitHub : vérifie la connexion puis réessaie.';
+  }
 
   const differences = await git(repoFolder, ['rev-list', '--count', 'HEAD...origin/main']);
 

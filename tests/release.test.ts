@@ -58,6 +58,12 @@ describe('versions : contrôles avant de créer une version', () => {
     expect(await checkCanRelease(work)).toMatch(/à jour/);
   });
 
+  it('dit quand GitHub ne répond pas', async () => {
+    git(work, 'remote', 'set-url', 'origin', join(repos.tempFolder, 'absent.git'));
+
+    expect(await checkCanRelease(work)).toMatch(/joindre GitHub/);
+  });
+
   it('accepte un main propre et à jour', async () => {
     expect(await checkCanRelease(work)).toBeNull();
   });

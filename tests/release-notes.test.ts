@@ -45,6 +45,35 @@ describe('versions : notes de la Release', () => {
     expect(notesFor('v1.1.0')).toBe('- fix: message\n- feat: outil admin\n');
   });
 
+  it('ignore les tags qui ne sont pas des versions', () => {
+    git(work, 'tag', 'v1.0.0');
+    commitChange('feat: outil admin');
+    git(work, 'tag', 'essai');
+    commitChange('chore: version 1.1.0');
+    git(work, 'tag', 'v1.1.0');
+
+    expect(notesFor('v1.1.0')).toBe('- feat: outil admin\n');
+  });
+
+  it('laisse de côté les commits de fusion', () => {
+    git(work, 'tag', 'v1.0.0');
+    git(work, 'checkout', '-q', '-b', 'branche');
+    commitChange('feat: outil admin');
+    git(work, 'checkout', '-q', 'main');
+    git(
+      work,
+      'merge',
+      '-q',
+      '--no-ff',
+      '-m',
+      'Merge pull request #7 from essai/branche',
+      'branche',
+    );
+    git(work, 'tag', 'v1.1.0');
+
+    expect(notesFor('v1.1.0')).toBe('- feat: outil admin\n');
+  });
+
   it("le dit quand il n'y a eu que des photos", () => {
     git(work, 'tag', 'v1.0.0');
     commitChange('feat: galerie, ordre changé');
