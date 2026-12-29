@@ -1,0 +1,28 @@
+name: Release
+
+# Un tag vX.Y.Z, poussé par npm run release, crée la Release GitHub de cette version
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Tout l'historique et les tags : les notes partent du tag précédent
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Notes de la version
+        run: bash scripts/release-notes.sh "$GITHUB_REF_NAME" > notes.md
+      - name: Release GitHub
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
