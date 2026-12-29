@@ -104,6 +104,11 @@ body {
   opacity: 0.4;
 }
 
+/* La photo choisie en premier pour un échange */
+.photo-card.is-swap-source {
+  border: 2px solid var(--color-accent);
+}
+
 .handle {
   position: absolute;
   top: 16px;

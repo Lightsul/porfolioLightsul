@@ -5,6 +5,7 @@ const dropZone = document.querySelector('[data-drop-zone]');
 const fileInput = document.querySelector('[data-file-input]');
 const dropErrors = document.querySelector('[data-drop-errors]');
 const saveButton = document.querySelector('[data-save]');
+const previewButton = document.querySelector('[data-preview]');
 const publishButton = document.querySelector('[data-publish]');
 const message = document.querySelector('[data-message]');
 const details = document.querySelector('[data-details]');
@@ -18,6 +19,7 @@ const fields = [
 
 let hasUnsavedChanges = false;
 let draggedCard = null;
+let swapSource = null;
 
 function markChanged() {
   hasUnsavedChanges = true;
@@ -104,6 +106,7 @@ function createCard(photo, imageUrl) {
   buttons.append(
     createButton('↑', 'up', 'Monter'),
     createButton('↓', 'down', 'Descendre'),
+    createButton('Échanger', 'swap'),
     createButton('Supprimer', 'remove'),
   );
 
@@ -190,19 +193,32 @@ async function save() {
   }
 }
 
-async function publish() {
-  saveButton.disabled = true;
-  publishButton.disabled = true;
-  showMessage('Publication en cours… (environ une minute)');
+function setBusy(isBusy) {
+  saveButton.disabled = isBusy;
+  previewButton.disabled = isBusy;
+  publishButton.disabled = isBusy;
+}
+
+// Aperçu et Publier prennent du temps : on bloque les boutons pour ne pas lancer deux fois
+async function runLongAction(url, waitText, successText) {
+  setBusy(true);
+  showMessage(waitText);
 
   try {
-    await sendGallery('/api/publier', 'Publié.');
+    await sendGallery(url, successText);
   } catch (error) {
     showMessage(`Le serveur ne répond pas : ${error.message}`);
   } finally {
-    saveButton.disabled = false;
-    publishButton.disabled = false;
+    setBusy(false);
   }
+}
+
+function preview() {
+  runLongAction('/api/apercu', "Préparation de l'aperçu…", 'Aperçu prêt.');
+}
+
+function publish() {
+  runLongAction('/api/publier', 'Publication en cours… (environ une minute)', 'Publié.');
 }
 
 function showDropError(text) {
@@ -255,6 +271,49 @@ function moveCard(card, direction) {
   markChanged();
 }
 
+// Une carte vide sert de repère pendant l'échange des deux cartes
+function swapCards(first, second) {
+  const marker = document.createElement('li');
+
+  first.replaceWith(marker);
+  second.replaceWith(first);
+  marker.replaceWith(second);
+}
+
+function setSwapSource(card) {
+  if (swapSource) {
+    swapSource.classList.remove('is-swap-source');
+    swapSource.querySelector('[data-action="swap"]').textContent = 'Échanger';
+  }
+
+  swapSource = card;
+
+  if (card) {
+    card.classList.add('is-swap-source');
+    card.querySelector('[data-action="swap"]').textContent = 'Annuler';
+  }
+}
+
+// Premier clic : on choisit la photo ; deuxième clic sur une autre : elles changent de place
+function chooseSwapCard(card) {
+  if (!swapSource) {
+    setSwapSource(card);
+    showMessage(`Clique Échanger sur la photo qui doit prendre la place de ${card.dataset.file}.`);
+    return;
+  }
+
+  if (swapSource === card) {
+    setSwapSource(null);
+    showMessage('Échange annulé.');
+    return;
+  }
+
+  swapCards(swapSource, card);
+  setSwapSource(null);
+  markChanged();
+  showMessage('Photos échangées. Enregistre ou publie pour garder le nouvel ordre.');
+}
+
 function handleCardButton(event) {
   const button = event.target.closest('[data-action]');
 
@@ -266,8 +325,18 @@ function handleCardButton(event) {
   const action = button.dataset.action;
 
   if (action === 'remove') {
+    if (card === swapSource) {
+      setSwapSource(null);
+    }
+
     card.remove();
     markChanged();
+    return;
+  }
+
+  if (action === 'swap') {
+    chooseSwapCard(card);
+    button.focus();
     return;
   }
 
@@ -355,6 +424,7 @@ list.addEventListener('dragover', handleCardDragOver);
 list.addEventListener('dragend', handleDragEnd);
 
 saveButton.addEventListener('click', save);
+previewButton.addEventListener('click', preview);
 publishButton.addEventListener('click', publish);
 
 window.addEventListener('beforeunload', (event) => {

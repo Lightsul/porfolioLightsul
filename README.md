@@ -54,8 +54,8 @@ Rien d'autre à toucher : les pages, le sitemap et les tests e2e suivent la list
 
 1. Lance `npm run admin`. La page de l'outil s'ouvre sur http://127.0.0.1:4300.
 2. Glisse des photos dans la zone en haut (JPEG, PNG, TIFF ou WebP ; pas de HEIC).
-3. Remplis le titre et la description, en français et en anglais. Tu peux aussi modifier les textes, changer l'ordre (glisser la poignée ⠿ ou les flèches) et supprimer une photo.
-4. **Enregistrer** garde la galerie sur le Mac. **Publier** traite les photos, construit le site, lance les tests, puis commite et pousse seulement `public/photos/` et `src/content/photos.generated.json`. Vercel met le site à jour environ une minute plus tard.
+3. Remplis le titre et la description, en français et en anglais. Tu peux aussi modifier les textes, supprimer une photo et changer l'ordre : glisser la poignée ⠿, les flèches, ou **Échanger** sur une photo puis sur une autre pour qu'elles changent de place.
+4. **Enregistrer** garde la galerie sur le Mac. **Aperçu** traite les photos sur le Mac et ouvre la vraie page de la galerie (http://localhost:5173/galerie/), sans rien mettre en ligne. **Publier** traite les photos, construit le site, lance les tests, puis commite et pousse seulement `public/photos/` et `src/content/photos.generated.json`. Vercel met le site à jour environ une minute plus tard.
 
 Publier marche seulement depuis la branche `main`. Les originaux restent dans `photos-src/photo/`, sur le Mac : ils ne partent jamais sur GitHub. L'outil n'écoute que sur 127.0.0.1 et chaque demande d'écriture doit porter un jeton tiré au démarrage.
 

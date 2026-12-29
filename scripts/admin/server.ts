@@ -3,11 +3,12 @@
 // Serveur local, sur 127.0.0.1 seulement. Il sert la page de l'outil et une petite API
 // qui ajoute des originaux dans photos-src/photo/, écrit photos-src/meta.json
 // et publie la galerie (traitement, build, tests, commit et push).
-import { execFile } from 'node:child_process';
+import { execFile, spawn, type ChildProcess } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { join } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { photoIdFromFile } from '../photo-id';
 import {
@@ -62,13 +63,15 @@ const maxSaveBytes = 1024 * 1024;
 const maxDetailsLength = 2000;
 const thumbnailPattern = /^[a-z0-9-]+-640\.webp$/;
 
+const processGallery: PublishCheck = {
+  command: 'npx',
+  args: ['tsx', 'scripts/process-photos.ts', '--galerie'],
+  failure: 'Le traitement des photos a échoué.',
+};
+
 // Vercel ne publie que si le build et les tests passent : on vérifie ici avant de pousser
 const publishChecks: PublishCheck[] = [
-  {
-    command: 'npx',
-    args: ['tsx', 'scripts/process-photos.ts', '--galerie'],
-    failure: 'Le traitement des photos a échoué.',
-  },
+  processGallery,
   {
     command: 'npm',
     args: ['run', 'build'],
@@ -80,6 +83,11 @@ const publishChecks: PublishCheck[] = [
     failure: "Les tests ont échoué : rien n'a été publié.",
   },
 ];
+
+// L'aperçu est la vraie page de la galerie, servie par npm run dev
+const previewAddress = 'http://localhost:5173';
+const previewPage = `${previewAddress}/galerie/`;
+let previewServer: ChildProcess | null = null;
 
 // Tiré à chaque démarrage : une autre page du navigateur ne peut pas le deviner
 const token = randomBytes(32).toString('hex');
@@ -325,6 +333,41 @@ async function runCheck(check: PublishCheck): Promise<string | null> {
   return null;
 }
 
+async function isPreviewRunning(): Promise<boolean> {
+  try {
+    await fetch(previewAddress);
+  } catch {
+    return false;
+  }
+
+  return true;
+}
+
+// Lance npm run dev une seule fois, puis attend qu'il réponde (30 secondes au plus).
+// Ctrl+C dans le terminal l'arrête aussi : il est dans le même groupe de processus.
+async function startPreviewServer(): Promise<boolean> {
+  if (await isPreviewRunning()) {
+    return true;
+  }
+
+  if (!previewServer) {
+    previewServer = spawn('npm', ['run', 'dev', '--', '--strictPort'], {
+      cwd: rootFolder,
+      stdio: 'ignore',
+    });
+  }
+
+  for (let second = 0; second < 30; second += 1) {
+    await wait(1000);
+
+    if (await isPreviewRunning()) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 function publishFailure(message: string, details = ''): PublishResult {
   return { ok: false, message, details };
 }
@@ -367,6 +410,39 @@ async function publishGallery(): Promise<PublishResult> {
   }
 
   return { ok: true, message: 'Publié. Le site sera à jour dans une minute environ.' };
+}
+
+// Traite les photos sur le Mac seulement : rien n'est commité ni poussé
+async function showPreview(): Promise<PublishResult> {
+  const output = await runCheck(processGallery);
+
+  if (output !== null) {
+    return publishFailure(processGallery.failure, output);
+  }
+
+  if (!(await startPreviewServer())) {
+    return publishFailure(
+      "Le serveur d'aperçu ne démarre pas : lance npm run dev dans un terminal.",
+    );
+  }
+
+  execFile('open', [previewPage]);
+
+  return {
+    ok: true,
+    message: `Aperçu ouvert dans le navigateur (${previewPage}). Rien n'est encore en ligne.`,
+  };
+}
+
+async function preview(request: IncomingMessage, response: ServerResponse): Promise<void> {
+  const errors = await writeMetaFromRequest(request);
+
+  if (errors.length > 0) {
+    sendJson(response, 400, { erreurs: errors });
+    return;
+  }
+
+  sendJson(response, 200, await showPreview());
 }
 
 async function publish(request: IncomingMessage, response: ServerResponse): Promise<void> {
@@ -413,6 +489,11 @@ async function routeRequest(request: IncomingMessage, response: ServerResponse):
 
   if (method === 'POST' && path === '/api/enregistrer') {
     await saveMeta(request, response);
+    return;
+  }
+
+  if (method === 'POST' && path === '/api/apercu') {
+    await preview(request, response);
     return;
   }
 
