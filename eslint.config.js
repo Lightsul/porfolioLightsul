@@ -47,4 +47,10 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
     rules: securityRules,
   },
+  {
+    // La page de l'outil admin tourne dans le navigateur
+    files: ['scripts/admin/public/**/*.js'],
+    languageOptions: { globals: globals.browser },
+    rules: securityRules,
+  },
 );

@@ -111,6 +111,17 @@ describe('build de production compatible avec la CSP stricte', () => {
       expect(loads, file).toEqual([]);
     }
   });
+
+  it.skipIf(!existsSync(dist))("l'outil admin n'est pas dans dist", () => {
+    const textFiles = walk(dist).filter((file) => /\.(html|js|css|json|txt|xml)$/.test(file));
+
+    for (const file of textFiles) {
+      const text = readFileSync(file, 'utf8');
+
+      expect(text, file).not.toContain('jeton-admin');
+      expect(text, file).not.toContain('/api/enregistrer');
+    }
+  });
 });
 
 describe('headers de sécurité', () => {

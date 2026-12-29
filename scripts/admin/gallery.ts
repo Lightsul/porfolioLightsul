@@ -29,15 +29,10 @@ export function safeOriginalName(fileName: string): string {
   return basename(fileName);
 }
 
-function isFilled(text: unknown): boolean {
-  return typeof text === 'string' && text.trim() !== '';
-}
-
-// Le corps de la requête vient du navigateur : on ne fait pas confiance à sa forme
 function hasAllTexts(entry: MetaEntry): boolean {
-  const texts = [entry.title?.fr, entry.title?.en, entry.alt?.fr, entry.alt?.en];
+  const texts = [entry.title.fr, entry.title.en, entry.alt.fr, entry.alt.en];
 
-  return texts.every(isFilled);
+  return texts.every((text) => text.trim() !== '');
 }
 
 export function validateEntries(entries: MetaEntry[], existingFiles: string[]): string[] {

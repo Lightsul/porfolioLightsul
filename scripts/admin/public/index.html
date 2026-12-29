@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="jeton-admin" content="__JETON__" />
+    <title>Galerie : outil admin</title>
+    <link rel="stylesheet" href="/admin.css" />
+    <script type="module" src="/admin.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Galerie</h1>
+
+      <div class="drop-zone" data-drop-zone>Glisse des photos ici</div>
+
+      <ol class="photo-list" data-photo-list></ol>
+
+      <div class="actions">
+        <button type="button" data-save>Enregistrer</button>
+        <button type="button" data-publish>Publier</button>
+      </div>
+
+      <p class="message" data-message aria-live="polite"></p>
+    </main>
+  </body>
+</html>
