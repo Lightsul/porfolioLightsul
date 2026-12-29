@@ -1,15 +1,51 @@
 // Outil admin de la galerie : npm run admin
 //
 // Serveur local, sur 127.0.0.1 seulement. Il sert la page de l'outil et une petite API
-// qui ajoute des originaux dans photos-src/photo/ et écrit photos-src/meta.json.
+// qui ajoute des originaux dans photos-src/photo/, écrit photos-src/meta.json
+// et publie la galerie (traitement, build, tests, commit et push).
 import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { join } from 'node:path';
+import { promisify } from 'node:util';
 import { photoIdFromFile } from '../photo-id';
-import { isAcceptedExtension, safeOriginalName, validateEntries, type MetaEntry } from './gallery';
+import {
+  commitMessage,
+  describeChanges,
+  isAcceptedExtension,
+  safeOriginalName,
+  validateEntries,
+  type MetaEntry,
+} from './gallery';
+import {
+  checkCanPublish,
+  commitGallery,
+  hasUnpushedCommits,
+  pushToGitHub,
+  updateFromGitHub,
+} from './publish';
 import { hasValidToken, isAllowedHost } from './security';
+
+interface GeneratedPhoto {
+  id: string;
+  title: { fr: string; en: string };
+  alt: { fr: string; en: string };
+}
+
+interface PublishCheck {
+  command: string;
+  args: string[];
+  failure: string;
+}
+
+interface PublishResult {
+  ok: boolean;
+  message: string;
+  details?: string;
+}
+
+const runFile = promisify(execFile);
 
 const port = 4300;
 const address = `http://127.0.0.1:${port}`;
@@ -19,10 +55,31 @@ const photosSourceFolder = join(rootFolder, 'photos-src');
 const originalsFolder = join(photosSourceFolder, 'photo');
 const metaPath = join(photosSourceFolder, 'meta.json');
 const thumbnailsFolder = join(rootFolder, 'public/photos');
+const generatedGalleryPath = join(rootFolder, 'src/content/photos.generated.json');
 
 const maxOriginalBytes = 200 * 1024 * 1024;
 const maxSaveBytes = 1024 * 1024;
+const maxDetailsLength = 2000;
 const thumbnailPattern = /^[a-z0-9-]+-640\.webp$/;
+
+// Vercel ne publie que si le build et les tests passent : on vérifie ici avant de pousser
+const publishChecks: PublishCheck[] = [
+  {
+    command: 'npx',
+    args: ['tsx', 'scripts/process-photos.ts', '--galerie'],
+    failure: 'Le traitement des photos a échoué.',
+  },
+  {
+    command: 'npm',
+    args: ['run', 'build'],
+    failure: "La construction du site a échoué : rien n'a été publié.",
+  },
+  {
+    command: 'npm',
+    args: ['test'],
+    failure: "Les tests ont échoué : rien n'a été publié.",
+  },
+];
 
 // Tiré à chaque démarrage : une autre page du navigateur ne peut pas le deviner
 const token = randomBytes(32).toString('hex');
@@ -223,18 +280,104 @@ function readEntries(body: Buffer): MetaEntry[] {
   }));
 }
 
-async function saveMeta(request: IncomingMessage, response: ServerResponse): Promise<void> {
+// Renvoie les erreurs ; meta.json n'est écrit que si tout est bon
+async function writeMetaFromRequest(request: IncomingMessage): Promise<string[]> {
   const entries = readEntries(await readBody(request, maxSaveBytes));
   const existingFiles = listOriginals().map((name) => `photo/${name}`);
   const errors = validateEntries(entries, existingFiles);
+
+  if (errors.length === 0) {
+    writeFileSync(metaPath, JSON.stringify(entries, null, 2) + '\n');
+  }
+
+  return errors;
+}
+
+async function saveMeta(request: IncomingMessage, response: ServerResponse): Promise<void> {
+  const errors = await writeMetaFromRequest(request);
 
   if (errors.length > 0) {
     sendJson(response, 400, { erreurs: errors });
     return;
   }
 
-  writeFileSync(metaPath, JSON.stringify(entries, null, 2) + '\n');
   sendJson(response, 200, { ok: true });
+}
+
+// Le message de commit décrit ce qui part sur le site : on compare la galerie générée,
+// pas meta.json, qui a peut-être déjà été enregistré avant de cliquer Publier
+function readGeneratedGallery(): MetaEntry[] {
+  const photos = JSON.parse(readFileSync(generatedGalleryPath, 'utf8')) as GeneratedPhoto[];
+
+  return photos.map((photo) => ({ file: photo.id, title: photo.title, alt: photo.alt }));
+}
+
+// Renvoie null si la commande réussit, sinon la fin de ce qu'elle a affiché
+async function runCheck(check: PublishCheck): Promise<string | null> {
+  try {
+    await runFile(check.command, check.args, { cwd: rootFolder, maxBuffer: 20 * 1024 * 1024 });
+  } catch (error) {
+    const { stdout = '', stderr = '' } = error as { stdout?: string; stderr?: string };
+
+    return `${stdout}${stderr}`.slice(-maxDetailsLength);
+  }
+
+  return null;
+}
+
+function publishFailure(message: string, details = ''): PublishResult {
+  return { ok: false, message, details };
+}
+
+async function publishGallery(): Promise<PublishResult> {
+  const refusal = await checkCanPublish(rootFolder);
+
+  if (refusal) {
+    return publishFailure(refusal);
+  }
+
+  const updateError = await updateFromGitHub(rootFolder);
+
+  if (updateError) {
+    return publishFailure(updateError);
+  }
+
+  const galleryBefore = readGeneratedGallery();
+
+  for (const check of publishChecks) {
+    const output = await runCheck(check);
+
+    if (output !== null) {
+      return publishFailure(check.failure, output);
+    }
+  }
+
+  const message = commitMessage(describeChanges(galleryBefore, readGeneratedGallery()));
+
+  if (message) {
+    await commitGallery(rootFolder, message);
+  } else if (!(await hasUnpushedCommits(rootFolder))) {
+    return { ok: true, message: 'Rien à publier.' };
+  }
+
+  const pushError = await pushToGitHub(rootFolder);
+
+  if (pushError) {
+    return publishFailure(pushError);
+  }
+
+  return { ok: true, message: 'Publié. Le site sera à jour dans une minute environ.' };
+}
+
+async function publish(request: IncomingMessage, response: ServerResponse): Promise<void> {
+  const errors = await writeMetaFromRequest(request);
+
+  if (errors.length > 0) {
+    sendJson(response, 400, { erreurs: errors });
+    return;
+  }
+
+  sendJson(response, 200, await publishGallery());
 }
 
 async function routeRequest(request: IncomingMessage, response: ServerResponse): Promise<void> {
@@ -270,6 +413,11 @@ async function routeRequest(request: IncomingMessage, response: ServerResponse):
 
   if (method === 'POST' && path === '/api/enregistrer') {
     await saveMeta(request, response);
+    return;
+  }
+
+  if (method === 'POST' && path === '/api/publier') {
+    await publish(request, response);
     return;
   }
 

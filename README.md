@@ -19,6 +19,7 @@ Prérequis : Node.js 24 et Google Chrome (pour les tests e2e).
 | `npm test`            | Tests Vitest : contenu, gabarits, pages construites, sécurité               |
 | `npx playwright test` | Tests e2e (ordinateur et mobile) sur `npm run preview`                      |
 | `npm run photos`      | Traite les photos et le portrait (voir plus bas)                            |
+| `npm run admin`       | Outil local pour ajouter et publier des photos (voir plus bas)              |
 
 Lance `npm run build` avant `npm test` et `npx playwright test` : ils lisent `dist/` sans le reconstruire.
 
@@ -31,7 +32,7 @@ src/
 ├─ client/    le module JavaScript du navigateur : courriel, galerie, démos
 ├─ lib/       assemblage du courriel
 └─ styles/    site.css, le seul fichier CSS
-scripts/      génération des pages, traitement des photos, vérification des actions GitHub
+scripts/      génération des pages, traitement des photos, outil admin, vérification des actions GitHub
 tests/        tests Vitest
 e2e/          tests Playwright
 ```
@@ -49,13 +50,24 @@ Rien d'autre à toucher : les pages, le sitemap et les tests e2e suivent la list
 
 ## Ajouter des photos
 
-1. Place les originaux dans `photos-src/`. Ce dossier est ignoré par Git, car les originaux peuvent contenir une position GPS.
+### Avec l'outil admin (le plus simple)
+
+1. Lance `npm run admin`. La page de l'outil s'ouvre sur http://127.0.0.1:4300.
+2. Glisse des photos dans la zone en haut (JPEG, PNG, TIFF ou WebP ; pas de HEIC).
+3. Remplis le titre et la description, en français et en anglais. Tu peux aussi modifier les textes, changer l'ordre (glisser la poignée ⠿ ou les flèches) et supprimer une photo.
+4. **Enregistrer** garde la galerie sur le Mac. **Publier** traite les photos, construit le site, lance les tests, puis commite et pousse seulement `public/photos/` et `src/content/photos.generated.json`. Vercel met le site à jour environ une minute plus tard.
+
+Publier marche seulement depuis la branche `main`. Les originaux restent dans `photos-src/photo/`, sur le Mac : ils ne partent jamais sur GitHub. L'outil n'écoute que sur 127.0.0.1 et chaque demande d'écriture doit porter un jeton tiré au démarrage.
+
+### À la main
+
+1. Place les originaux dans `photos-src/photo/`. Ce dossier est ignoré par Git, car les originaux peuvent contenir une position GPS.
 2. Décris-les dans `photos-src/meta.json` :
 
    ```json
    [
      {
-       "file": "DSC01234.jpg",
+       "file": "photo/DSC01234.jpg",
        "title": { "fr": "Pluie sur Saint-Denis", "en": "Rain on Saint-Denis" },
        "alt": {
          "fr": "Une passante sous un parapluie rouge, la nuit.",
