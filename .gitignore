@@ -15,6 +15,7 @@ graphify-out/
 .env*
 *.local
 .claude/
+.superpowers/
 /CLAUDE.md
 
 .DS_Store

@@ -20,6 +20,7 @@ Prérequis : Node.js 24 et Google Chrome (pour les tests e2e).
 | `npx playwright test` | Tests e2e (ordinateur et mobile) sur `npm run preview`                      |
 | `npm run photos`      | Traite les photos et le portrait (voir plus bas)                            |
 | `npm run admin`       | Outil local pour ajouter et publier des photos (voir plus bas)              |
+| `npm run release`     | Crée une version : `-- minor` ou `-- major` (voir plus bas)                 |
 
 Lance `npm run build` avant `npm test` et `npx playwright test` : ils lisent `dist/` sans le reconstruire.
 
@@ -95,6 +96,20 @@ Mise en place, une seule fois :
 3. Dans **Settings → General → Vercel Toolbar**, la désactiver : son script viendrait d'un autre domaine et serait bloqué par la CSP.
 
 Protège ensuite `main` et exige le contrôle `verify` de la CI.
+
+Pour que la production attende aussi la CI (lint, format, tests e2e, que Vercel ne lance pas) : **Settings → Build and Deployment → Deployment Checks → Add Checks**, fournisseur **GitHub**, puis choisir le job `verify`. Le déploiement est construit, mais il ne reçoit l'adresse publique qu'une fois `verify` réussi ; sinon le site garde la version précédente. Si le réglage n'apparaît pas, il n'est peut-être pas inclus dans le plan Hobby.
+
+## Versions
+
+Une version marque un gros morceau de travail, pour retrouver ce qui a changé et quand. Les petites choses (petite fonction, correction, photos publiées avec l'outil admin) ne créent pas de version.
+
+| Changement                       | Commande                   | Exemple             |
+| -------------------------------- | -------------------------- | ------------------- |
+| Gros changement (une refonte)    | `npm run release -- major` | `v1.1.0` → `v2.0.0` |
+| Fonction moyenne (l'outil admin) | `npm run release -- minor` | `v1.0.0` → `v1.1.0` |
+| Petite chose                     | rien                       |                     |
+
+La commande refuse si tu n'es pas sur `main`, si des changements ne sont pas commités, ou si `main` n'est pas identique à GitHub. Elle met à jour la version de `package.json`, commite `chore: version X.Y.Z`, crée le tag `vX.Y.Z` et pousse le tout. Sur GitHub, `.github/workflows/release.yml` crée alors la Release : ses notes listent les commits depuis la version précédente, sans les photos ni le commit de version (`scripts/release-notes.sh`).
 
 ## Choix techniques
 
