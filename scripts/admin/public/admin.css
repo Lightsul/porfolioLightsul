@@ -1,0 +1,228 @@
+/* Couleurs */
+:root {
+  --color-text: #161a22;
+  --color-muted: #5b6270;
+  --color-background: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-border: #d8dce3;
+  --color-accent: #2c5da6;
+  --color-error: #b3261e;
+}
+
+/* Page */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: var(--color-text);
+  background: var(--color-background);
+}
+
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+.page-header h1 {
+  margin: 0 0 8px;
+}
+
+.intro {
+  margin: 0 0 24px;
+  color: var(--color-muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Zone de dépôt */
+.drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 32px;
+  border: 2px dashed var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.drop-zone.is-active,
+.drop-zone:focus-within {
+  border-color: var(--color-accent);
+}
+
+.drop-hint {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.drop-errors {
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-error);
+}
+
+/* Liste des photos */
+.photo-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.photo-card.is-incomplete {
+  border: 2px solid var(--color-error);
+}
+
+.photo-card.is-dragged {
+  opacity: 0.4;
+}
+
+.handle {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--color-surface);
+  cursor: grab;
+}
+
+.preview {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--color-background);
+}
+
+.preview-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.file-name {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.fields {
+  display: grid;
+  gap: 8px;
+}
+
+.field {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.field input {
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--color-text);
+}
+
+.card-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.small-button {
+  padding: 4px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+  font: inherit;
+  cursor: pointer;
+}
+
+.small-button[data-action='remove'] {
+  margin-left: auto;
+  color: var(--color-error);
+}
+
+/* Boutons et messages */
+/* Toujours visibles, même en bas d'une longue galerie */
+.actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  background: var(--color-background);
+}
+
+.button {
+  padding: 10px 20px;
+  border: 1px solid var(--color-accent);
+  border-radius: 6px;
+  background: var(--color-surface);
+  font: inherit;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.button-main {
+  background: var(--color-accent);
+  color: var(--color-surface);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.message {
+  white-space: pre-line;
+}
+
+.details {
+  max-height: 240px;
+  overflow: auto;
+  padding: 12px;
+  border-radius: 4px;
+  background: var(--color-surface);
+  font-size: 12px;
+}

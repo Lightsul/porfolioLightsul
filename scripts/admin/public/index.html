@@ -5,23 +5,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="jeton-admin" content="__JETON__" />
     <title>Galerie : outil admin</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/admin.css" />
     <script type="module" src="/admin.js"></script>
   </head>
   <body>
-    <main>
-      <h1>Galerie</h1>
+    <main class="page">
+      <header class="page-header">
+        <h1>Galerie</h1>
+        <p class="intro">
+          Ajoute, modifie ou réordonne les photos. Enregistrer garde les changements sur le Mac ;
+          Publier les met en ligne.
+        </p>
+      </header>
 
-      <div class="drop-zone" data-drop-zone>Glisse des photos ici</div>
+      <label class="drop-zone" data-drop-zone>
+        <span>Glisse des photos ici, ou clique pour choisir</span>
+        <span class="drop-hint">JPEG, PNG, TIFF ou WebP</span>
+        <input
+          class="visually-hidden"
+          type="file"
+          multiple
+          accept=".jpg,.jpeg,.png,.tif,.tiff,.webp"
+          data-file-input
+        />
+      </label>
+
+      <ul class="drop-errors" data-drop-errors></ul>
 
       <ol class="photo-list" data-photo-list></ol>
 
       <div class="actions">
-        <button type="button" data-save>Enregistrer</button>
-        <button type="button" data-publish>Publier</button>
+        <button class="button" type="button" data-save>Enregistrer</button>
+        <button class="button button-main" type="button" data-publish>Publier</button>
       </div>
 
       <p class="message" data-message aria-live="polite"></p>
+      <pre class="details" data-details hidden></pre>
     </main>
   </body>
 </html>

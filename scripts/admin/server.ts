@@ -36,9 +36,10 @@ const contentSecurityPolicy = [
   "frame-ancestors 'none'",
 ].join('; ');
 
-const pageFiles: Record<string, { name: string; type: string }> = {
-  '/admin.css': { name: 'admin.css', type: 'text/css; charset=utf-8' },
-  '/admin.js': { name: 'admin.js', type: 'text/javascript; charset=utf-8' },
+const pageFiles: Record<string, { path: string; type: string }> = {
+  '/admin.css': { path: join(pageFolder, 'admin.css'), type: 'text/css; charset=utf-8' },
+  '/admin.js': { path: join(pageFolder, 'admin.js'), type: 'text/javascript; charset=utf-8' },
+  '/favicon.svg': { path: join(rootFolder, 'public/favicon.svg'), type: 'image/svg+xml' },
 };
 
 class HttpError extends Error {
@@ -248,7 +249,7 @@ async function routeRequest(request: IncomingMessage, response: ServerResponse):
   const pageFile = pageFiles[path];
 
   if (method === 'GET' && pageFile) {
-    sendFile(response, join(pageFolder, pageFile.name), pageFile.type);
+    sendFile(response, pageFile.path, pageFile.type);
     return;
   }
 
