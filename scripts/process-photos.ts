@@ -5,9 +5,10 @@
 // Seuls quelques réglages techniques de l'EXIF sont gardés, jamais le GPS.
 // Les originaux sont dans .gitignore : ils ne sont jamais commités.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join, parse } from 'node:path';
+import { join } from 'node:path';
 import sharp, { type Sharp } from 'sharp';
 import exifr from 'exifr';
+import { photoIdFromFile } from './photo-id';
 
 const rootFolder = new URL('..', import.meta.url).pathname;
 const photosFolder = join(rootFolder, 'photos-src');
@@ -18,6 +19,8 @@ const contentFolder = join(rootFolder, 'src/content');
 const galleryWidths = [640, 1280, 2048];
 const sourceExtensions = ['.png', '.jpg', '.jpeg', '.tif', '.tiff', '.webp'];
 const imageFilePattern = /\.(jpe?g|png|webp|avif|tiff?|hei[cf])$/i;
+// Une variante de galerie : <id>-<largeur>.<avif|webp>
+const variantPattern = /^(.+)-\d+\.(avif|webp)$/;
 
 // Seuls ces champs de l'EXIF sont lus
 const exifWhitelist = ['FocalLength', 'FNumber', 'ExposureTime', 'ISO'];
@@ -97,7 +100,25 @@ async function writeVariants(
   return producedWidths;
 }
 
+function checkUniqueIds(meta: MetaEntry[]): void {
+  const seenIds = new Set<string>();
+
+  for (const entry of meta) {
+    const id = photoIdFromFile(entry.file);
+
+    if (seenIds.has(id)) {
+      throw new Error(
+        `meta.json : deux photos donnent l'identifiant « ${id} », renomme l'un des fichiers`,
+      );
+    }
+
+    seenIds.add(id);
+  }
+}
+
 function checkMeta(meta: MetaEntry[]): void {
+  checkUniqueIds(meta);
+
   meta.forEach((entry, index) => {
     const where = `meta.json[${index}] (${entry.file})`;
 
@@ -132,6 +153,30 @@ async function readExifSettings(file: string) {
   };
 }
 
+// Efface seulement les variantes des photos retirées de meta.json
+function removeStaleVariants(outputFolder: string, keptIds: string[]): void {
+  for (const fileName of readdirSync(outputFolder)) {
+    const id = variantPattern.exec(fileName)?.[1];
+
+    if (id && !keptIds.includes(id)) {
+      rmSync(join(outputFolder, fileName));
+    }
+  }
+}
+
+function hasAllVariants(outputFolder: string, id: string, widths: number[]): boolean {
+  for (const width of widths) {
+    const avif = join(outputFolder, `${id}-${width}.avif`);
+    const webp = join(outputFolder, `${id}-${width}.webp`);
+
+    if (!existsSync(avif) || !existsSync(webp)) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 async function processGallery(): Promise<void> {
   const metaPath = join(photosFolder, 'meta.json');
 
@@ -142,36 +187,42 @@ async function processGallery(): Promise<void> {
 
   const meta = JSON.parse(readFileSync(metaPath, 'utf8')) as MetaEntry[];
 
-  // On valide tout avant d'effacer l'ancienne galerie
+  // On valide tout avant de toucher à la galerie publiée
   checkMeta(meta);
 
   const outputFolder = join(publicFolder, 'photos');
-  rmSync(outputFolder, { recursive: true, force: true });
   mkdirSync(outputFolder, { recursive: true });
+  removeStaleVariants(
+    outputFolder,
+    meta.map((entry) => photoIdFromFile(entry.file)),
+  );
 
   const photos = [];
 
-  for (const [index, entry] of meta.entries()) {
+  for (const entry of meta) {
     const file = join(photosFolder, entry.file);
     // rotate() applique l'orientation de l'EXIF, puis l'oublie
     const image = sharp(file).rotate();
-    const { info } = await image.clone().toBuffer({ resolveWithObject: true });
-    const cleanName = parse(entry.file)
-      .name.toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-');
-    const id = `${String(index + 1).padStart(2, '0')}-${cleanName}`;
-    const sizes = await writeVariants(image, outputFolder, id, galleryWidths, info.width);
+    const size = await readSize(image);
+    const id = photoIdFromFile(entry.file);
+    const sizes = galleryWidths.filter((width) => width <= size.width);
+
+    if (hasAllVariants(outputFolder, id, sizes)) {
+      console.log(`  = ${id}`);
+    } else {
+      await writeVariants(image, outputFolder, id, galleryWidths, size.width);
+      console.log(`  ✓ ${id}`);
+    }
 
     photos.push({
       id,
       title: entry.title,
       alt: entry.alt,
-      width: info.width,
-      height: info.height,
+      width: size.width,
+      height: size.height,
       sizes,
       exif: await readExifSettings(file),
     });
-    console.log(`  ✓ ${id}`);
   }
 
   writeFileSync(
@@ -330,8 +381,12 @@ async function findImagesWithMetadata(): Promise<string[]> {
   return leaks;
 }
 
-console.log('→ Images du site');
-await processSiteImages();
+// --galerie : utilisé par l'outil admin, qui ne touche pas aux images du site
+if (!process.argv.includes('--galerie')) {
+  console.log('→ Images du site');
+  await processSiteImages();
+}
+
 console.log('→ Galerie');
 await processGallery();
 

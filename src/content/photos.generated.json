@@ -1,6 +1,6 @@
 [
   {
-    "id": "01-dsc02434-2",
+    "id": "dsc02434-2",
     "title": {
       "fr": "Retour du lagon",
       "en": "Back from the lagoon"
@@ -24,7 +24,7 @@
     }
   },
   {
-    "id": "02-dsc01448-v3",
+    "id": "dsc01448-v3",
     "title": {
       "fr": "Silhouettes du soir",
       "en": "Evening silhouettes"
@@ -48,7 +48,7 @@
     }
   },
   {
-    "id": "03-dsc03844",
+    "id": "dsc03844",
     "title": {
       "fr": "Coucher de soleil",
       "en": "Sunset"
@@ -72,7 +72,7 @@
     }
   },
   {
-    "id": "04-dsc04014",
+    "id": "dsc04014",
     "title": {
       "fr": "Marée basse",
       "en": "Low tide"
@@ -96,7 +96,7 @@
     }
   },
   {
-    "id": "05-dsc03697v2",
+    "id": "dsc03697v2",
     "title": {
       "fr": "Rayons",
       "en": "Sunbeams"
@@ -120,7 +120,7 @@
     }
   },
   {
-    "id": "06-dsc04732",
+    "id": "dsc04732",
     "title": {
       "fr": "La baie",
       "en": "The bay"
@@ -144,7 +144,7 @@
     }
   },
   {
-    "id": "07-dsc08997",
+    "id": "dsc08997",
     "title": {
       "fr": "Les vagues",
       "en": "The waves"
@@ -168,7 +168,7 @@
     }
   },
   {
-    "id": "08-dsc09007",
+    "id": "dsc09007",
     "title": {
       "fr": "Gardien de la plage",
       "en": "Beach keeper"
@@ -192,7 +192,7 @@
     }
   },
   {
-    "id": "09-dsc09832",
+    "id": "dsc09832",
     "title": {
       "fr": "Dans les fougères",
       "en": "In the ferns"
@@ -216,7 +216,7 @@
     }
   },
   {
-    "id": "10-dsc09850",
+    "id": "dsc09850",
     "title": {
       "fr": "Promenade",
       "en": "The walk"
@@ -240,7 +240,7 @@
     }
   },
   {
-    "id": "11-dsc08386-2",
+    "id": "dsc08386-2",
     "title": {
       "fr": "Au marché",
       "en": "At the market"
@@ -264,7 +264,7 @@
     }
   },
   {
-    "id": "12-dsc08435",
+    "id": "dsc08435",
     "title": {
       "fr": "La pause",
       "en": "Taking a break"
@@ -288,7 +288,7 @@
     }
   },
   {
-    "id": "13-dsc08562",
+    "id": "dsc08562",
     "title": {
       "fr": "Coin de rue",
       "en": "Street corner"
@@ -312,7 +312,7 @@
     }
   },
   {
-    "id": "14-dsc-5038",
+    "id": "dsc-5038",
     "title": {
       "fr": "Danse",
       "en": "Dance"
@@ -336,7 +336,7 @@
     }
   },
   {
-    "id": "15-dsc-7964",
+    "id": "dsc-7964",
     "title": {
       "fr": "Sur scène",
       "en": "On stage"
@@ -360,7 +360,7 @@
     }
   },
   {
-    "id": "16-dsc-7971",
+    "id": "dsc-7971",
     "title": {
       "fr": "Fumée violette",
       "en": "Purple smoke"
@@ -384,7 +384,7 @@
     }
   },
   {
-    "id": "17-dsc-7980",
+    "id": "dsc-7980",
     "title": {
       "fr": "Drapeau",
       "en": "Flag"
@@ -408,7 +408,7 @@
     }
   },
   {
-    "id": "18-dsc-7988",
+    "id": "dsc-7988",
     "title": {
       "fr": "Le public chante",
       "en": "Crowd singing"
@@ -432,7 +432,7 @@
     }
   },
   {
-    "id": "19-dsc-8011",
+    "id": "dsc-8011",
     "title": {
       "fr": "Le micro",
       "en": "The mic"
@@ -456,7 +456,7 @@
     }
   },
   {
-    "id": "20-dsc-8024",
+    "id": "dsc-8024",
     "title": {
       "fr": "Lumière jaune",
       "en": "Yellow light"
@@ -480,7 +480,7 @@
     }
   },
   {
-    "id": "21-dsc-8051",
+    "id": "dsc-8051",
     "title": {
       "fr": "Caméscope",
       "en": "Camcorder"
@@ -504,7 +504,7 @@
     }
   },
   {
-    "id": "22--mg-8909",
+    "id": "mg-8909",
     "title": {
       "fr": "Le pilote",
       "en": "The driver"
@@ -528,7 +528,7 @@
     }
   },
   {
-    "id": "23--mg-9137",
+    "id": "mg-9137",
     "title": {
       "fr": "Drift",
       "en": "Drift"
@@ -552,7 +552,7 @@
     }
   },
   {
-    "id": "24--mg-9153",
+    "id": "mg-9153",
     "title": {
       "fr": "Dans la fumée",
       "en": "Into the smoke"
@@ -576,7 +576,7 @@
     }
   },
   {
-    "id": "25-dsc03790",
+    "id": "dsc03790",
     "title": {
       "fr": "Éolienne",
       "en": "Wind turbine"
@@ -600,7 +600,7 @@
     }
   },
   {
-    "id": "26-cyberpunk-v2",
+    "id": "cyberpunk-v2",
     "title": {
       "fr": "Les monteurs",
       "en": "Line workers"
